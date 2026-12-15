@@ -151,5 +151,20 @@
     "socialInvalid": "Revisa este valor.",
     "socialNotAllowed": "Esta red no está disponible.",
     "socialTooLong": "Este valor es demasiado largo.",
-    "reportLinks": "Denunciar"
+    "reportLinks": "Denunciar",
+    "demographicsSettings": "Estadísticas anónimas",
+    "demographicsConsent": "Si tienes 18 años o más, puedes indicar tu franja de edad y tu género para que este sitio vea los resultados de las encuestas por grupo. Solo se cuentan en totales anónimos: nadie ve tus respuestas y los grupos pequeños se ocultan. Los dos datos son opcionales y puedes cambiarlos o quitarlos cuando quieras.",
+    "demographicsAgeBand": "Franja de edad",
+    "demographicsGender": "Género",
+    "demographicsNotShared": "Sin indicar",
+    "demographicsPreferNotToSay": "Prefiero no decirlo",
+    "demographicsWoman": "Mujer",
+    "demographicsMan": "Hombre",
+    "demographicsNonBinary": "No binario",
+    "demographicsAnother": "Otro género",
+    "demographicsSave": "Guardar",
+    "demographicsRemove": "Quitar mis datos",
+    "demographicsSaved": "Guardado.",
+    "demographicsRemoved": "Se quitaron tus datos.",
+    "demographicsError": "No se pudo guardar. Inténtalo de nuevo."
 }

@@ -24,6 +24,7 @@ import FeatureGates, {
     featureGateStates,
     displayedActivityVisibility,
     applyFeatureGates,
+    demographicsEnabled,
 } from '../js/core/featureGates.js';
 import ConfModule from '../js/core/conf.js';
 
@@ -141,7 +142,19 @@ test('local mode values turn off everything the plugin does not offer', () => {
         rememberSession: false,
         passwordChange: false,
         micButton: false,
+        demographics: false,
     });
+});
+
+test('features.demographics: off unless the cloud sets exactly true (D164)', () => {
+    assert.equal(demographicsEnabled(reader({})), false, 'local mode and absent key');
+    assert.equal(demographicsEnabled(reader({ features: {} })), false);
+    for (const value of [false, 'true', 1, null, {}]) {
+        assert.equal(demographicsEnabled(reader({ features: { demographics: value } })), false, String(value));
+    }
+    assert.equal(demographicsEnabled(reader({ features: { demographics: true, sse: true } })), true);
+    assert.equal(featureGateStates(reader({ features: { demographics: true } })).demographics, true);
+    assert.equal(FeatureGates.demographicsEnabled(reader({ features: { demographics: true } })), true);
 });
 
 test('privacy display: a stored "followers" shows as "onlyme" only while following is off', () => {

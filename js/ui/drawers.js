@@ -14,6 +14,7 @@ import UiModule from './ui.js';
 import { escapeHtml } from '../core/textPreview.js';
 import CommentsModule from '../modules/comments/comments.js';
 import ThreadHost from './threadHost.js';
+import { AGE_BANDS, GENDERS, VALUE_LABEL_KEYS } from '../modules/profile/demographics.js';
 
 /**
  * @module UI/Drawers
@@ -66,8 +67,9 @@ const _HTML = {
         </label>
     `,
 
-    accordion: (titleKey, contentHTML) => `
-        <div class="ql-accordion__item">
+    /** An accordion section; `feature` marks it with `data-ql-feature` (see `switch`). */
+    accordion: (titleKey, contentHTML, feature = '') => `
+        <div class="ql-accordion__item"${feature ? ` data-ql-feature="${feature}"` : ''}>
             <button type="button" class="ql-accordion__header" aria-expanded="false">
                 <span class="ql-accordion__title t">{{${titleKey}}}</span>
                 ${_HTML.icon('expand_more', 'ql-accordion__icon')}
@@ -93,6 +95,38 @@ const _HTML = {
                         ${opts}
                     </select>
                 </div>
+            </div>`;
+    },
+
+    /**
+     * The optional age band and gender for anonymous survey statistics (`modules/profile/demographics.js`). Every
+     * select starts at "Not shared"; the values are filled when the drawer opens.
+     */
+    demographicsForm: () => {
+        const option = (value) => (VALUE_LABEL_KEYS[value]
+            ? `<option value="${value}" class="t">{{${VALUE_LABEL_KEYS[value]}}}</option>`
+            : `<option value="${value}">${value.replace('-', '–')}</option>`);
+        const select = (field, labelKey, icon, values) => `
+            <div class="ql-settings__option ql-settings__option--column">
+                <label class="ql-settings__label t" for="ql-demographics-${field}">{{${labelKey}}}</label>
+                <div class="ql-settings__select-wrapper">
+                    ${_HTML.icon(icon)}
+                    <select id="ql-demographics-${field}" class="ql-settings__select" data-demographics-field="${field}">
+                        <option value="" class="t">{{demographicsNotShared}}</option>
+                        ${values.map(option).join('')}
+                    </select>
+                </div>
+            </div>`;
+        return `
+            <div class="ql-demographics" data-ql-demographics>
+                <div class="ql-settings__description t">{{demographicsConsent}}</div>
+                ${select('ageBand', 'demographicsAgeBand', 'cake', AGE_BANDS)}
+                ${select('gender', 'demographicsGender', 'person', GENDERS)}
+                <div class="ql-settings__option ql-demographics__actions">
+                    <button type="button" class="ql-btn ql-btn--primary" data-demographics-action="save"><span class="t">{{demographicsSave}}</span></button>
+                    <button type="button" class="ql-btn ql-btn--secondary" data-demographics-action="withdraw" hidden><span class="t">{{demographicsRemove}}</span></button>
+                </div>
+                <div class="ql-settings__description t" data-demographics-status role="status" aria-live="polite"></div>
             </div>`;
     },
 
@@ -444,6 +478,8 @@ export const settingsDrawerUI = new Drawer({
                 ${_HTML.switch('approveFollowers', 'followerApproval', false, false, 'followers')}
                 <div class="ql-settings__description ql-settings__description--below t" data-ql-feature="followers">{{approveFollowersDescription}}</div>
             `)}
+
+            ${_HTML.accordion('demographicsSettings', _HTML.demographicsForm(), 'demographics')}
 
             ${_HTML.accordion('languagePreferences', _HTML.languageSelect())}
             

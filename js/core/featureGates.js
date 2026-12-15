@@ -25,9 +25,11 @@
  * | `profile.rememberSession`      | `true`  | the "Remember my session" setting                                  |
  * | `serviceWorker.enabled`, `vapid.publicKey` | — | the push switch, unless the service worker is on and a VAPID key is set |
  *
- * Two switches work the other way round, off unless the key holds exactly `true`, because they add controls a
- * backend must serve: `moderation.frontend` (moderation from the thread, `comments/moderation.js`) and
- * `profile.socialLinks` (members' social accounts in the profile, `profile/socialLinks.js`).
+ * Three switches work the other way round, off unless the key holds exactly `true`, because they add controls a
+ * backend must serve: `moderation.frontend` (moderation from the thread, `comments/moderation.js`),
+ * `profile.socialLinks` (members' social accounts in the profile, `profile/socialLinks.js`) and
+ * `features.demographics` (the optional age band and gender for anonymous survey statistics, which the cloud turns
+ * on for sites with surveys, `profile/demographics.js`).
  *
  * The functions take an optional reader `(keyPath, defaultValue) => value` so they can be tested without the global
  * configuration; by default they read {@link ConfModule.get}.
@@ -111,6 +113,16 @@ export const threadModerationEnabled = (read = _defaultReader) => read('moderati
 export const socialLinksEnabled = (read = _defaultReader) => read('profile.socialLinks', false) === true;
 
 /**
+ * The optional age band and gender for anonymous survey statistics (`features.demographics`): only an explicit `true`
+ * turns the settings section on. The cloud sets it for a site whose plan includes surveys; the WordPress plugin's
+ * local mode never does (it has no surveys).
+ *
+ * @param {ConfigReader} [read]
+ * @returns {boolean}
+ */
+export const demographicsEnabled = (read = _defaultReader) => read('features.demographics', false) === true;
+
+/**
  * The push switch is useful only with a service worker and a real VAPID key: hidden when `serviceWorker.enabled`
  * is `false` or no VAPID key is configured.
  *
@@ -142,7 +154,7 @@ export const externalProfileUrl = (read = _defaultReader) => {
  * The state of every gate used by `data-ql-feature` markers.
  *
  * @param {ConfigReader} [read]
- * @returns {{followers: boolean, followerSuggestions: boolean, push: boolean, newPosts: boolean, rememberSession: boolean, passwordChange: boolean, micButton: boolean}}
+ * @returns {{followers: boolean, followerSuggestions: boolean, push: boolean, newPosts: boolean, rememberSession: boolean, passwordChange: boolean, micButton: boolean, demographics: boolean}}
  */
 export const featureGateStates = (read = _defaultReader) => ({
     followers: followersEnabled(read),
@@ -152,6 +164,7 @@ export const featureGateStates = (read = _defaultReader) => ({
     rememberSession: rememberSessionEnabled(read),
     passwordChange: passwordChangeEnabled(read),
     micButton: micButtonEnabled(read),
+    demographics: demographicsEnabled(read),
 });
 
 /**
@@ -202,6 +215,7 @@ const FeatureGates = {
     pushSwitchEnabled,
     threadModerationEnabled,
     socialLinksEnabled,
+    demographicsEnabled,
     externalProfileUrl,
     featureGateStates,
     displayedActivityVisibility,
