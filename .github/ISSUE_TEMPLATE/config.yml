@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Quelora/quelora-comments-widget/blob/main/SECURITY.md
+    about: Please report security problems privately to security@quelora.org, never in a public issue.
+  - name: Markdown parser or image processor (WebAssembly)
+    url: https://github.com/Quelora/quelora-comments-wasm/issues
+    about: Problems in the Rust sources of js/worker/pkg belong in quelora-comments-wasm.
