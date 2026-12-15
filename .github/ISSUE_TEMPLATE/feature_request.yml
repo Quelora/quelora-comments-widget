@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a change or a new capability for the widget.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: How it could work. Note that the widget needs a server that speaks the Quelora API; changes that
+        need new server endpoints may belong in the server first.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in the widget does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Security problems go to security@quelora.org, not here** (see SECURITY.md).
+        Please do not paste API keys, session tokens or personal data of your members.
+  - type: input
+    id: version
+    attributes:
+      label: Widget version
+      description: The release tag or commit (for example v1.0.0), and which build (community or CDN).
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Where the widget runs
+      options:
+        - WordPress plugin (Quelora Comments)
+        - Quelora Cloud (CDN build)
+        - Self-hosted build
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: Firefox 140 on Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a page with the widget
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output or screenshots
+      description: Errors from the browser console (a debug build, `npm run build:community:debug`, logs more).
+      render: text
