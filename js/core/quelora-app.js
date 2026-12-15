@@ -352,6 +352,10 @@ async function init(worker, sharedModules) {
 
         socialLinksFailed: (payload) => ProfileModule.handleSocialLinksFailed(payload),
 
+        demographicsReceived: (payload, originalPayload) => ProfileModule.handleDemographicsReceived(payload, originalPayload),
+
+        demographicsFailed: (payload) => ProfileModule.handleDemographicsFailed(payload),
+
         returnMyProfile: (payload) => {
             ProfileModule.saveFetchedOwnProfile(payload.profile);
             eventBus.emit('USER_PROFILE_UPDATED', payload.profile);

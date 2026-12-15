@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Anonymous statistics in the settings drawer: a member may share an age range (18 and over, never a birth date)
+  and a gender for survey results by group, each optional, and remove them at any time ("Remove my data"). Shown
+  only when the server's `/config` sets `features.demographics: true` (Quelora Cloud, for sites with surveys); the
+  values go to `GET`/`PATCH`/`DELETE /profile/demographics`, are never cached by the worker and never stored by the
+  widget. A save carries the version of the consent text shown (`1`). Strings properly written in English,
+  Spanish, Portuguese, German and French; the other seven languages show the English text until translated.
+
 ### Changed
 
 - CI runs on the current Node.js LTS.

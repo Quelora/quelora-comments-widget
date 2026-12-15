@@ -22,6 +22,7 @@ import StorageModule from '../../core/storage.js';
 import SecurityModule from '../../core/security.js';
 import ProfileUiModule from './profile.ui.js'; 
 import FeatureGates from '../../core/featureGates.js';
+import * as Demographics from './demographics.js';
 import {
     blockedListFrom,
     isFollowListType,
@@ -805,6 +806,40 @@ const ProfileModule = {
 
     /** A refused save (400 with the refused fields, 403) or a failed request. */
     handleSocialLinksFailed: (payload) => ProfileUiModule.handleSocialLinksResultUI(payload, null),
+
+    /** Reads the member's own demographics into the settings drawer (`features.demographics` only). */
+    loadDemographics: () => {
+        if (!FeatureGates.demographicsEnabled()) return;
+        ProfileUiModule.setDemographicsBusyUI(true);
+        CoreModule.postWorkerMessage({ action: 'getDemographics', payload: { operation: 'read' } });
+    },
+
+    /**
+     * Saves what the member chose in the drawer, or withdraws everything when nothing is chosen.
+     * @param {{ageBand: ?string, gender: ?string}} chosen
+     */
+    saveDemographics: (chosen) => {
+        if (!FeatureGates.demographicsEnabled()) return;
+        const request = Demographics.requestFor(chosen);
+        ProfileUiModule.setDemographicsBusyUI(true);
+        CoreModule.postWorkerMessage({ action: request.action, payload: { ...(request.body || {}),
+            operation: request.action === 'withdrawDemographics' ? 'withdraw' : 'save' } });
+    },
+
+    /** Withdraws everything the member shared. */
+    withdrawDemographics: () => {
+        ProfileUiModule.setDemographicsBusyUI(true);
+        CoreModule.postWorkerMessage({ action: 'withdrawDemographics', payload: { operation: 'withdraw' } });
+    },
+
+    /** The answer of a read, a save or a withdrawal (null: the network failed). */
+    handleDemographicsReceived: (payload, originalPayload) => {
+        const values = Demographics.readAnswer(payload);
+        ProfileUiModule.handleDemographicsResultUI(values, values ? originalPayload?.operation || 'read' : 'error');
+    },
+
+    /** A refused or failed request. */
+    handleDemographicsFailed: () => ProfileUiModule.handleDemographicsResultUI(null, 'error'),
 
     /**
      * Reports a member from their profile's links (`POST /profile/{author}/report`).

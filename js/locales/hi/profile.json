@@ -131,5 +131,20 @@
     "socialInvalid": "यह मान जाँचें।",
     "socialNotAllowed": "यह नेटवर्क उपलब्ध नहीं है।",
     "socialTooLong": "यह मान बहुत लंबा है।",
-    "reportLinks": "रिपोर्ट करें"
+    "reportLinks": "रिपोर्ट करें",
+    "demographicsSettings": "Anonymous statistics",
+    "demographicsConsent": "If you are 18 or over, you can share your age range and gender so this site can see survey results by group. They are only counted in anonymous totals: nobody sees your answers, and small groups are hidden. Both are optional, and you can change or remove them at any time.",
+    "demographicsAgeBand": "Age range",
+    "demographicsGender": "Gender",
+    "demographicsNotShared": "Not shared",
+    "demographicsPreferNotToSay": "Prefer not to say",
+    "demographicsWoman": "Woman",
+    "demographicsMan": "Man",
+    "demographicsNonBinary": "Non-binary",
+    "demographicsAnother": "Another gender",
+    "demographicsSave": "Save",
+    "demographicsRemove": "Remove my data",
+    "demographicsSaved": "Saved.",
+    "demographicsRemoved": "Your data was removed.",
+    "demographicsError": "Could not save. Please try again."
 }

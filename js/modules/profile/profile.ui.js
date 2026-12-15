@@ -30,6 +30,7 @@ import StorageModule from '../../core/storage.js';
 import AnchorModule from '../../ui/anchor.js'; 
 import { ProfileTemplates } from './profile.templates.js'; 
 import FeatureGates from '../../core/featureGates.js';
+import * as Demographics from './demographics.js';
 import { profileMenuItems, profilePreviewId, isFollowListType, OWN_ONLY_PROFILE_TABS, PROFILE_FOLLOW_LISTS } from './profile.helpers.js';
 import { eventBus } from '../../core/event.js';
 import { USER_STATE_PURGED } from '../../core/userState.js';
@@ -1703,6 +1704,8 @@ const ProfileUiModule = {
 
         // The settings drawer is built before the configuration is known; re-apply the switches on every open.
         FeatureGates.applyFeatureGates(container, FeatureGates.featureGateStates());
+        // The member's own demographics are read fresh on every open, never kept by the widget.
+        if (FeatureGates.demographicsEnabled()) getProfileModule().then((m) => m.loadDemographics());
         const followersOn = FeatureGates.followersEnabled();
 
         const getValue = (path, obj) => path.split('.').reduce((acc, k) => acc && acc[k], obj);
@@ -1753,6 +1756,30 @@ const ProfileUiModule = {
         ProfileUiModule._bindSettingsEvents(container);
     },
 
+    /** Disables the demographics buttons while a request runs. */
+    setDemographicsBusyUI: (busy) => {
+        const container = document.getElementById('ql-community-settings');
+        if (container) Demographics.setBusy(container, busy);
+    },
+
+    /**
+     * Shows the answer of a demographics read, save or withdrawal in the settings drawer.
+     * @param {?{ageBand: ?string, gender: ?string}} values Null on a failure.
+     * @param {'read'|'save'|'withdraw'|'error'} operation
+     */
+    handleDemographicsResultUI: (values, operation) => {
+        const container = document.getElementById('ql-community-settings');
+        if (!container) return;
+        Demographics.setBusy(container, false);
+        if (!values || operation === 'error') {
+            Demographics.setStatus(container, I18n.getTranslation('demographicsError'));
+            return;
+        }
+        const status = operation === 'save' ? I18n.getTranslation('demographicsSaved')
+            : operation === 'withdraw' ? I18n.getTranslation('demographicsRemoved') : '';
+        Demographics.fillForm(container, values, status);
+    },
+
     /**
      * Adds event bindings locally to settings UI changes to notify backend automatically.
      * @param {HTMLElement} container - Elements target parent wrapper.
@@ -1790,6 +1817,15 @@ const ProfileUiModule = {
         container.addEventListener('click', async (e) => {
             const btn = e.target.closest('button');
             if (!btn) return;
+
+            const demographicsAction = btn.dataset.demographicsAction;
+            if (demographicsAction) {
+                e.preventDefault();
+                const ProfileModule = await getProfileModule();
+                if (demographicsAction === 'save') ProfileModule.saveDemographics(Demographics.readForm(container));
+                if (demographicsAction === 'withdraw') ProfileModule.withdrawDemographics();
+                return;
+            }
             
             if (btn.classList.contains('ql-settings__btn')) {
                 const group = btn.closest('.ql-settings__btn-group');

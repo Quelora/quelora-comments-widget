@@ -622,3 +622,17 @@ input.error, select.error, textarea.error {
 .ql-settings__section > .ql-settings__divider {
     margin-left: 0;
 }
+
+/* Anonymous statistics (features.demographics, js/modules/profile/demographics.js). */
+.ql-demographics__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.ql-demographics [hidden] {
+    display: none !important;
+}
+.ql-demographics[aria-busy="true"] .ql-btn {
+    opacity: 0.6;
+    pointer-events: none;
+}

@@ -332,6 +332,29 @@ export const ApiEndpoints = {
         }, 'socialLinksUpdated', null, payload);
     },
 
+    /**
+     * The member's own demographics (`features.demographics`, `profile/demographics.js`): read, save, withdraw. Never
+     * cached (no CACHE_CONFIG entry). Response action: 'demographicsReceived'; a refused or failed request goes to
+     * 'demographicsFailed'.
+     */
+    getDemographics: (ctx, payload) => {
+        payload.errorAction = 'demographicsFailed';
+        ctx.fetch('getDemographics', `${ctx.apiUrl}/profile/demographics`, { method: 'GET' }, 'demographicsReceived', null, payload);
+    },
+
+    updateDemographics: (ctx, payload) => {
+        payload.errorAction = 'demographicsFailed';
+        ctx.fetch('updateDemographics', `${ctx.apiUrl}/profile/demographics`, {
+            method: 'PATCH',
+            body: { ageBand: payload.ageBand ?? null, gender: payload.gender ?? null, consentTextVersion: payload.consentTextVersion }
+        }, 'demographicsReceived', null, payload);
+    },
+
+    withdrawDemographics: (ctx, payload) => {
+        payload.errorAction = 'demographicsFailed';
+        ctx.fetch('withdrawDemographics', `${ctx.apiUrl}/profile/demographics`, { method: 'DELETE' }, 'demographicsReceived', null, payload);
+    },
+
     updateSettings: (ctx, payload) => {
         ctx.fetch('updateSettings', `${ctx.apiUrl}/profile/settings`, { method: 'PATCH', body: { key: payload.key, value: payload.value } }, 'updatedSettingsProfile', null, payload);
     },
