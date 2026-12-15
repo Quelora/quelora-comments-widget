@@ -37,7 +37,8 @@ build time) fails this check.
 
 The Markdown parser (the sanitizer of comment text) and the image processor are Rust crates in
 [`quelora-comments-wasm`](https://github.com/Quelora/quelora-comments-wasm). The files in `js/worker/pkg/` (`.wasm`,
-JS glue, `.d.ts`) are its build output, committed here as built and copied into the builds as they are.
+JS glue, `.d.ts`) are its build output, committed here as built (only the license header is added on top of the JS and
+`.d.ts` files) and copied into the builds as they are.
 
 - **Do not edit them by hand**, not even comments: change the Rust sources in quelora-comments-wasm, build there
   with its pinned toolchain (`./build.sh`, which writes into `../quelora-comments-widget/js/worker/pkg` by default)
