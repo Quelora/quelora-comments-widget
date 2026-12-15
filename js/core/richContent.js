@@ -11,9 +11,9 @@
  * @module Core/RichContent
  * @description Embeds and code highlighting of comments (W23).
  *
- * The markdown parser (`quelora-wasm/markdown-parser`) has two entry points: `parse_markdown(text)`, today's output,
- * and `render_markdown(text, flags)`, which turns links of the providers named by `flags` into click-to-load
- * placeholders and highlights fenced code. The site's `/config` turns them on with `richContent`
+ * The markdown parser (crate `markdown-parser` of `quelora-comments-wasm`) has two entry points:
+ * `parse_markdown(text)`, today's output, and `render_markdown(text, flags)`, which turns links of the providers
+ * named by `flags` into click-to-load placeholders and highlights fenced code. The site's `/config` turns them on with `richContent`
  * (`{embeds: {youtube, vimeo, spotify, soundcloud, tiktok}, codeHighlighting}`); without that key (the cloud today)
  * the worker keeps calling `parse_markdown`, so the output is byte for byte unchanged. With `richContent` the flags
  * also carry `FIDELITY` (W25): the text is shown as typed, with paragraphs, line breaks,

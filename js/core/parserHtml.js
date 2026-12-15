@@ -11,9 +11,9 @@
  * @module Core/ParserHtml
  * @description Allow-list for the markdown parser's HTML before it goes into the page.
  *
- * The WASM markdown parser (`quelora-wasm/markdown-parser`) is the sanitizer of comment text, and its output is put
- * into the page with `innerHTML`. A parser defect therefore becomes a stored XSS (finding R1: text around a mention
- * or URL was written unescaped), and a browser can pair a new worker with a cached old binary (R12). As a second
+ * The WASM markdown parser (crate `markdown-parser` of `quelora-comments-wasm`) is the sanitizer of comment text, and
+ * its output is put into the page with `innerHTML`. A parser defect therefore becomes a stored XSS (finding R1: text
+ * around a mention or URL was written unescaped), and a browser can pair a new worker with a cached old binary (R12). As a second
  * line of defence, {@link sanitizeParserHtml} keeps only the tags the parser writes, in the exact form it writes
  * them, and turns every other `<` into text.
  *
