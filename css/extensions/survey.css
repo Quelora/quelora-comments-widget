@@ -1,0 +1,178 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* The survey extension's stylesheet (extensions/survey.css), loaded by its chunk. The survey opens in the widget's
+   modal (#ql-root .ql-modal). Logical properties only, so right-to-left languages mirror it. */
+
+/* 1. The question and its options */
+#ql-root .ql-survey-container {
+    padding: var(--spacing-xxl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-display);
+    inline-size: 100%;
+}
+
+#ql-root .ql-survey-question {
+    font-size: var(--font-size-xxl);
+    font-weight: 700;
+    color: var(--ql-primary-text-color);
+    text-align: center;
+    margin: 0 0 var(--spacing-display);
+    overflow-wrap: anywhere;
+}
+
+#ql-root .ql-survey-options {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    inline-size: 100%;
+}
+
+#ql-root .ql-survey-option {
+    margin: 0;
+}
+
+#ql-root .ql-survey-option-button {
+    display: block;
+    inline-size: 100%;
+    background-color: var(--ql-dark-background-color);
+    color: var(--ql-text-color);
+    padding-block: var(--spacing-xl);
+    padding-inline: var(--spacing-xxl);
+    border-radius: var(--ql-follow-button-radius);
+    border: 2px solid var(--ql-border-color);
+    font: inherit;
+    font-size: var(--font-size-lg);
+    font-weight: 500;
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    box-shadow: var(--ql-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+}
+
+#ql-root .ql-survey-option-button:hover {
+    border-color: var(--ql-primary-color);
+    color: var(--ql-primary-color);
+    transform: translateY(-2px);
+}
+
+#ql-root .ql-survey-option-button:focus-visible {
+    outline: 2px solid var(--ql-primary-color);
+    outline-offset: 2px;
+}
+
+#ql-root .ql-survey-option-button:active {
+    transform: scale(0.98);
+    background-color: var(--ql-primary-color);
+    color: var(--ql-background-color);
+}
+
+/* 2. The results */
+#ql-root .ql-survey-results {
+    inline-size: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+}
+
+#ql-root .ql-survey-options-results {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-display);
+    inline-size: 100%;
+}
+
+#ql-root .ql-survey-result-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    inline-size: 100%;
+    padding-block: var(--spacing-xs);
+}
+
+#ql-root .ql-survey-result-text {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    font-size: var(--font-size-md);
+    font-weight: 500;
+    color: var(--ql-text-color);
+    padding-inline: var(--spacing-xs);
+    overflow-wrap: anywhere;
+}
+
+#ql-root .ql-survey-result-text span:last-child {
+    flex-shrink: 0;
+}
+
+#ql-root .ql-survey-result-bar-bg {
+    inline-size: 100%;
+    block-size: 12px;
+    background-color: var(--ql-light-background-color);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+#ql-root .ql-survey-result-bar-fg {
+    block-size: 100%;
+    border-radius: 6px;
+    background: var(--ql-primary-color);
+    transition: inline-size 1s ease-out;
+}
+
+#ql-root .ql-survey-total-votes {
+    text-align: end;
+    font-size: var(--font-size-sm);
+    color: var(--ql-light-gray-color);
+    border-block-start: 1px solid var(--ql-border-color);
+    padding-block-start: var(--spacing-md);
+}
+
+/* 3. The thank-you */
+#ql-root .ql-survey-thankyou {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--spacing-xxxl);
+    padding-inline: var(--spacing-xl);
+    text-align: center;
+    gap: var(--spacing-xl);
+}
+
+#ql-root .ql-survey-thankyou .ql-icons-outlined {
+    font-size: 64px;
+    color: var(--ql-success-color);
+}
+
+#ql-root .ql-survey-thankyou h3 {
+    font-size: var(--font-size-display);
+    font-weight: 600;
+    color: var(--ql-primary-color);
+    margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #ql-root .ql-survey-option-button,
+    #ql-root .ql-survey-result-bar-fg {
+        transition: none;
+    }
+
+    #ql-root .ql-survey-option-button:hover,
+    #ql-root .ql-survey-option-button:active {
+        transform: none;
+    }
+}

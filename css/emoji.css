@@ -1,0 +1,38 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* filepath: quelora/css/emoji.css */
+:is(#ql-root, #ql-inline-root) #ql-picker-container{
+    display: none;
+    position: fixed;
+    top: -9999px;
+    left: -9999px;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-emoji-picker-container {
+    flex-wrap: wrap;
+    gap: 3px;
+    max-height: 30px;
+    overflow-y: hidden;
+    margin: 2px;
+    transition: all 0.3s ease;
+}
+:is(#ql-root, #ql-inline-root) .ql-emoji-option {
+    font-size: 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+}
+:is(#ql-root, #ql-inline-root) .ql-emoji-option:hover {
+    transform: scale(1.2);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comment-bar--minimized .ql-emoji-picker-container{
+    display: none!important;
+}

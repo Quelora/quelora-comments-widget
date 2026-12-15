@@ -1,0 +1,189 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+
+/* Selection handles, like the native ones on mobile: a thin caret line beside each boundary of the quoted range
+   (never over a selected glyph: quote.js places it outside the first and last character), a round knob above the
+   start and below the end, and an invisible touch target around the knob. The line and knob take no pointer
+   events: only the touch target does, so the text under the line stays reachable. */
+.ql-quote-handle {
+    --ql-quote-caret-width: 2px;
+    --ql-quote-knob-size: 12px;
+    --ql-quote-hit-size: 44px;
+    --ql-quote-handle-color: var(--ql-primary-strong, var(--ql-primary-color, #1fa8f5));
+    position: absolute;
+    box-sizing: content-box;
+    width: var(--ql-quote-caret-width);
+    height: 0;
+    margin: 0;
+    padding: 0;
+    background-color: var(--ql-quote-handle-color);
+    border-radius: 1px;
+    z-index: 2147483647;
+    display: none;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ql-quote-handle__knob {
+    position: absolute;
+    left: 50%;
+    width: var(--ql-quote-knob-size);
+    height: var(--ql-quote-knob-size);
+    margin-left: calc(var(--ql-quote-knob-size) / -2);
+    border-radius: 50%;
+    background-color: var(--ql-quote-handle-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+}
+
+.ql-quote-handle--start .ql-quote-handle__knob {
+    bottom: 100%;
+}
+
+.ql-quote-handle--end .ql-quote-handle__knob {
+    top: 100%;
+}
+
+/* Centred on the knob. */
+.ql-quote-handle__hit {
+    position: absolute;
+    left: 50%;
+    width: var(--ql-quote-hit-size);
+    height: var(--ql-quote-hit-size);
+    margin-left: calc(var(--ql-quote-hit-size) / -2);
+    background: transparent;
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.ql-quote-handle--start .ql-quote-handle__hit {
+    bottom: calc(100% + var(--ql-quote-knob-size) / 2 - var(--ql-quote-hit-size) / 2);
+}
+
+.ql-quote-handle--end .ql-quote-handle__hit {
+    top: calc(100% + var(--ql-quote-knob-size) / 2 - var(--ql-quote-hit-size) / 2);
+}
+
+/* While a handle is dragged the tool asks the browser for the caret under the line: the handles and the popup must
+   not be hit, and the popup steps aside like the native menu. */
+.ql-quote-handle.is-dragging .ql-quote-handle__hit {
+    pointer-events: none;
+    cursor: grabbing;
+}
+
+.ql-quote-popup.is-dragging {
+    visibility: hidden;
+}
+
+.ql-quote-popup {
+    position: absolute;
+    background-color: var(--ql-secondary-color, #262626);
+    border: 1px solid var(--ql-border-color, rgba(255, 255, 255, 0.1));
+    color: var(--ql-primary-text-color, #fefefe);
+    font-family: var(--ql-font-family-system, sans-serif);
+    border-radius: 20px; 
+    padding: 0;
+    display: none;
+    flex-direction: row;
+    align-items: center;
+    z-index: 2147483647;
+    user-select: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    overflow: hidden;
+    height: 36px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.ql-quote-popup .ql-btn-action {
+    background-color: var(--ql-primary-color);
+    color: #fff;
+    font-weight: 600;
+    border: none;
+    padding: 0 16px;
+    height: 100%;
+    cursor: pointer;
+    font-size: 14px;
+    border-right: none;
+    font-family: inherit;
+    transition: filter 0.2s ease;
+    white-space: nowrap;
+}
+
+.ql-quote-popup .ql-btn-action:hover {
+    filter: brightness(1.1); 
+}
+
+.ql-quote-popup .ql-btn-action:active {
+    filter: brightness(0.9);
+}
+
+
+.ql-quote-popup .ql-btn-close {
+    background-color: transparent;
+    color: var(--ql-primary-text-color);
+    border: none;
+    padding: 0 14px;
+    height: 100%;
+    cursor: pointer;
+    font-size: 18px;
+    font-family: inherit;
+    font-weight: 400;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.ql-quote-popup .ql-btn-close:hover {
+    color: var(--ql-primary-text-color, #fefefe);
+    background-color: rgba(127, 127, 127, 0.18);
+}
+
+.ql-quote-popup button:focus-visible {
+    outline: 2px solid var(--ql-focus-color, #7CCBFA);
+    outline-offset: -2px;
+}
+
+/* The quoted range. Painted with the CSS Custom Highlight API (quote.js registers the range as `ql-quote`): it
+   shows inside the drawer, whose text is not selectable, without a native selection. A tint of the brand color over
+   the theme's surface keeps the theme's text color readable: about 8:1 against the text in both themes, on the
+   default colors. */
+::highlight(ql-quote) {
+    background-color: rgba(31, 168, 245, 0.38);
+    background-color: color-mix(in srgb, var(--ql-primary-color, #1fa8f5) 38%, transparent);
+}
+
+/* Browsers without the API: the native selection, on the source comment only and only while quoting. The drawer
+   sets user-select: none, so the source must allow selection, or the selection exists but is not painted. While a
+   handle is dragged the source is selectable in every browser: WebKit's caretRangeFromPoint() skips text that
+   cannot be selected. */
+.ql-quote-source,
+.ql-quote-source *,
+.ql-quote-source--dragging,
+.ql-quote-source--dragging * {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+}
+
+.ql-quote-source,
+.ql-quote-source * {
+    -webkit-touch-callout: none;
+}
+
+.ql-quote-source::selection,
+.ql-quote-source *::selection {
+    background-color: rgba(31, 168, 245, 0.38);
+    background-color: color-mix(in srgb, var(--ql-primary-color, #1fa8f5) 38%, transparent);
+}

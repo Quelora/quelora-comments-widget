@@ -1,0 +1,624 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* filepath: quelora/css/settings.css */
+/* =========================================
+   1. CONTAINER (the settings drawers carry .ql-settings)
+   Grouped background, each accordion a card, 52 px rows.
+   ========================================= */
+.ql-settings {
+    font-family: var(--ql-font-family-system);
+    width: 100%;
+    height: 100%;
+    background-color: var(--ql-surface-muted);
+    color: var(--ql-text-strong);
+    overflow-y: auto;
+}
+
+.ql-settings .drawer-content {
+    background-color: var(--ql-surface-muted);
+}
+
+/* Sheet header: handle, title on the left, 44 x 44 close button */
+.ql-settings .drawer-header {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 12px 8px 0 20px;
+    border: none;
+    background-color: var(--ql-surface-muted);
+    color: var(--ql-text-strong);
+}
+.ql-settings .drawer-header::before {
+    width: 36px;
+    background-color: var(--ql-sheet-handle);
+}
+.ql-settings .drawer-header > .t {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    text-align: left;
+}
+.ql-settings .drawer-header.drawer-header--desktop {
+    padding: 8px 8px 0 20px;
+}
+.ql-settings .drawer-close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 22px;
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--ql-text-muted);
+}
+.ql-settings .drawer-close-btn:hover {
+    background-color: var(--ql-btn-secondary-bg);
+    color: var(--ql-text-strong);
+}
+.ql-settings .drawer-close-btn:focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+
+.ql-settings__section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 8px 16px calc(24px + var(--ql-safe-bottom, 0px));
+}
+
+.ql-settings__header {
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    color: var(--ql-text-strong);
+    margin: var(--spacing-md) 0 var(--spacing-sm);
+    padding: 0 var(--spacing-md);
+}
+
+/* Small section title inside a card ("Session", "Notify me about") */
+.ql-settings__header--sub {
+    margin: 0;
+    padding: 12px 16px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--ql-text-muted);
+}
+
+.ql-settings__divider {
+    height: 1px;
+    background-color: var(--ql-hairline);
+    margin: 0 0 0 16px;
+    border: none;
+}
+
+/* =========================================
+   2. ROWS (Settings Items)
+   ========================================= */
+.ql-settings__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--ql-row-height);
+    margin: 0;
+    padding: 0 16px;
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--ql-text-strong);
+    text-decoration: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.ql-settings__option:hover {
+    background-color: var(--ql-surface-muted);
+}
+
+/* Hairline between consecutive rows, inset 16 px */
+.ql-settings__option + .ql-settings__option::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 0;
+    height: 1px;
+    background-color: var(--ql-hairline);
+}
+
+.ql-settings__option--sub {
+    padding-left: 28px;
+}
+.ql-settings__option--sub + .ql-settings__option--sub::before {
+    left: 28px;
+}
+
+.ql-settings__option--column {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+    padding: 12px 16px;
+    cursor: default;
+}
+.ql-settings__option--column:hover {
+    background-color: transparent;
+}
+
+.ql-settings__label {
+    font-weight: 400;
+    color: var(--ql-text-strong);
+}
+
+.ql-settings__description {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--ql-text-muted);
+}
+.ql-settings__description--center {
+    width: 100%;
+    text-align: center;
+}
+/* Description under a row ("Authorize followers") */
+.ql-settings__description--below {
+    margin: 0;
+    padding: 0 16px 14px;
+}
+
+/* =========================================
+   3. SWITCH (46 x 28, also used by the registration form)
+   ========================================= */
+.ql-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 28px;
+    flex-shrink: 0;
+}
+
+/* Covers the switch: invisible, still focusable and clickable */
+.ql-switch__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.ql-switch__slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background-color: var(--ql-switch-off);
+    border-radius: 14px;
+    transition: background-color 0.2s ease;
+}
+
+.ql-switch__slider:before {
+    position: absolute;
+    content: "";
+    width: 22px;
+    height: 22px;
+    left: 3px;
+    top: 3px;
+    background-color: #FFFFFF;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease;
+}
+
+.ql-switch__input:checked + .ql-switch__slider {
+    background-color: var(--ql-primary-strong);
+}
+
+.ql-switch__input:checked + .ql-switch__slider:before {
+    transform: translateX(18px);
+}
+
+.ql-switch__input:focus-visible + .ql-switch__slider {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ql-switch__slider,
+    .ql-switch__slider:before {
+        transition: none;
+    }
+}
+
+/* =========================================
+   4. THEME BUTTONS
+   ========================================= */
+.ql-settings__theme-group {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.ql-settings__theme-btn {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 64px;
+    padding: 10px 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--ql-hairline);
+    border-radius: var(--ql-radius-field);
+    background-color: var(--ql-field-bg);
+    color: var(--ql-text-strong);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ql-settings__theme-btn .ql-icons-outlined {
+    font-size: 24px;
+}
+
+.ql-settings__theme-btn:hover:not(.ql-settings__theme-btn--active) {
+    border-color: var(--ql-field-border);
+    background-color: var(--ql-surface-muted);
+}
+
+input[type="radio"]:checked + .ql-settings__theme-btn,
+.ql-settings__theme-btn--active {
+    background-color: var(--ql-selected-tint);
+    color: var(--ql-primary-strong);
+    border-color: var(--ql-primary-strong);
+    font-weight: 600;
+}
+
+.ql-settings__theme-btn:focus-visible,
+.ql-settings__btn:focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+
+/* =========================================
+   5. SELECT AND SEGMENTED CONTROL
+   ========================================= */
+.ql-settings__select-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--ql-field-border);
+    border-radius: var(--ql-radius-field);
+    background-color: var(--ql-field-bg);
+    color: var(--ql-text-muted);
+}
+
+.ql-settings__select-wrapper:focus-within {
+    border-color: var(--ql-primary-strong);
+    box-shadow: inset 0 0 0 1px var(--ql-primary-strong), 0 0 0 4px var(--ql-focus-ring);
+}
+
+.ql-settings__select {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--ql-text-strong);
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.ql-settings__select option {
+    background-color: var(--ql-field-bg);
+    color: var(--ql-text-strong);
+}
+
+.ql-settings__select-wrapper::after {
+    content: "";
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--ql-text-muted);
+    border-bottom: 2px solid var(--ql-text-muted);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+
+/* "Show activity": a 44 px segmented control */
+.ql-settings__btn-group {
+    display: flex;
+    gap: 2px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 3px 2px;
+    border-radius: var(--ql-radius-field);
+    background-color: var(--ql-btn-secondary-bg);
+}
+
+.ql-settings__btn {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 38px;
+    padding: 0 2px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--ql-text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ql-settings__btn:hover:not(.ql-settings__btn--active) {
+    color: var(--ql-text-strong);
+}
+
+.ql-settings__btn--active {
+    background-color: var(--ql-segment-selected);
+    color: var(--ql-text-strong);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* =========================================
+   6. ACCORDION (each item is a card; the header is a <button aria-expanded>)
+   ========================================= */
+.ql-accordion__item {
+    background-color: var(--ql-surface-card);
+    border: 1px solid var(--ql-hairline);
+    border-radius: var(--ql-radius-card);
+    overflow: hidden;
+}
+
+.ql-accordion__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    margin: 0;
+    padding: 0 16px;
+    border: none;
+    background-color: transparent;
+    font-family: inherit;
+    color: var(--ql-text-strong);
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+}
+
+.ql-accordion__header:hover {
+    background-color: var(--ql-surface-muted);
+}
+
+.ql-accordion__header:focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: -2px;
+}
+
+.ql-accordion__item--active .ql-accordion__header {
+    box-shadow: inset 0 -1px 0 var(--ql-hairline);
+}
+
+.ql-accordion__title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var(--ql-text-strong);
+}
+
+.ql-accordion__icon {
+    flex-shrink: 0;
+    font-size: 20px;
+    color: var(--ql-text-muted);
+    transition: transform 0.3s ease;
+}
+
+.ql-accordion__item--active .ql-accordion__icon {
+    transform: rotate(180deg);
+    color: var(--ql-primary-strong);
+}
+
+/* The dark theme paints every SVG icon #DDD; these follow their text color instead. */
+#ql-root .ql-settings .ql-accordion__icon svg,
+#ql-root .ql-settings .ql-settings__select-wrapper .ql-svg-icon svg {
+    fill: currentColor;
+}
+
+.ql-accordion__content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease-out;
+    background-color: transparent;
+}
+
+.ql-accordion__content-inner {
+    padding: 0;
+}
+
+/* A select or theme row inside a card */
+.ql-accordion__content-inner > .ql-settings__option:only-child {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+.ql-accordion__content-inner > .ql-settings__option:only-child:hover {
+    background-color: transparent;
+}
+
+/* =========================================
+   7. PROFILE DROPUP (Menú Flotante)
+   Creado en: createProfileDropupUI
+   ========================================= */
+.ql-profile-dropup {
+    position: absolute;
+    bottom: 100%; /* Aparece encima del botón */
+    left: 0; /* O right: 0 según tu diseño de navbar */
+    min-width: 220px;
+    background-color: var(--ql-bw-background-color);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--ql-light-border-color);
+    margin-bottom: 10px;
+    z-index: 10000;
+    overflow: hidden;
+    animation: dropupFadeIn 0.1s ease-out;
+}
+
+@keyframes dropupFadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.ql-profile-dropup__menu {
+    list-style: none;
+    padding: var(--spacing-xs) 0;
+    margin: 0;
+}
+
+.ql-profile-dropup__item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    color: var(--ql-text-color);
+    font-size: 14px;
+    transition: background-color 0.1s;
+}
+
+.ql-profile-dropup__item:hover {
+    background-color: var(--ql-light-background-color);
+    color: var(--ql-primary-color);
+}
+
+.ql-profile-dropup__item .ql-icons-outlined {
+    font-size: 20px;
+    color: var(--ql-light-gray-color);
+}
+
+.ql-profile-dropup__item:hover .ql-icons-outlined {
+    color: var(--ql-primary-color);
+}
+
+/* Menu entries and the bar's avatar take the keyboard (createProfileDropupUI). */
+.ql-profile-dropup__item:focus-visible {
+    outline: 2px solid var(--ql-focus-color, var(--ql-primary-color));
+    outline-offset: -2px;
+}
+
+#ql-root .profile-settings:focus-visible {
+    outline: 2px solid var(--ql-focus-color, var(--ql-primary-color));
+    outline-offset: 2px;
+}
+
+.ql-profile-dropup__divider {
+    height: 1px;
+    background-color: var(--ql-light-border-color);
+    margin: var(--spacing-xs) 0;
+}
+
+/* =========================================
+   8. FORMULARIOS Y EDICIÓN DE PERFIL
+   Creado en: showEditProfileModalUI
+   ========================================= */
+
+/* Estilos de error en inputs */
+input.error, select.error, textarea.error {
+    border-color: #ef5350 !important;
+    background-color: rgba(239, 83, 80, 0.05);
+}
+
+/* Mensaje de error general */
+.ql-form-error {
+    color: #ef5350;
+    font-size: var(--font-size-sm);
+    margin-top: var(--spacing-sm);
+    min-height: 20px;
+    text-align: center;
+}
+
+/* Medidor de fuerza de contraseña */
+.password-strength-meter {
+    margin-top: 8px;
+}
+
+.strength-bar-container {
+    height: 4px;
+    background-color: var(--ql-light-border-color);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 4px;
+    width: 100%;
+}
+
+.strength-bar {
+    height: 100%;
+    width: 0;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.strength-text {
+    font-size: 11px;
+    color: var(--ql-light-gray-color);
+    text-align: right;
+    display: block;
+}
+
+/* Colores según nivel de fuerza */
+.strength-1 { background-color: #ef5350; } /* Débil */
+.strength-2 { background-color: #ff9800; } /* Regular */
+.strength-3 { background-color: #26a69a; } /* Buena */
+.strength-4 { background-color: #4caf50; } /* Fuerte */
+/* Guest settings drawer: rows sit directly in the section, not in cards */
+.ql-settings__section > .ql-settings__header {
+    margin: 4px 0 0;
+    padding: 0;
+}
+.ql-settings__section > .ql-settings__option {
+    padding-left: 0;
+    padding-right: 0;
+}
+.ql-settings__section > .ql-settings__option:hover {
+    background-color: transparent;
+}
+.ql-settings__section > .ql-settings__divider {
+    margin-left: 0;
+}

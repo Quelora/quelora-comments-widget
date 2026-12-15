@@ -1,0 +1,777 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* filepath: quelora/css/community.css */
+
+
+/* =========================================
+   1. MAIN CONTAINERS (Drawer & Lists)
+   ========================================= */
+:is(#ql-root, #ql-inline-root) .ql-comments,
+:is(#ql-root, #ql-inline-root) .ql-likes {
+    font-weight: 500;
+    font-family: var(--ql-font-family-system);
+    position: fixed;
+    bottom: -100%;
+    left: 0;
+    width: 100vw;
+    max-width: 100%;
+    height: 100%;
+    background-color: var(--ql-secondary-color);
+    transition: bottom 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), height 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    z-index: 9000;
+    color: var(--ql-primary-text-color);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+    content-visibility: auto;
+    will-change: bottom, height;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comments.active,
+:is(#ql-root, #ql-inline-root) .ql-likes.active {
+    bottom: 0;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comments .drawer-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    width: 100%;
+    position: relative;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-likes {
+    bottom: -70%;
+    height: 70%;
+}
+
+:is(#ql-root, #ql-inline-root) #likes-list {
+    width: 100%;
+}
+
+/* =========================================
+   2. HEADERS (Community Header)
+   ========================================= */
+:is(#ql-root, #ql-inline-root) .ql-community-header {
+    cursor: grab;
+    user-select: none;
+    padding: var(--spacing-xl);
+    border-bottom: 1px solid var(--ql-dark-background-color);
+    background-color: var(--ql-secondary-color);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    height: 60px; /* Enforce min-height for touch targets */
+}
+
+:is(#ql-root, #ql-inline-root) .ql-community-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 4px;
+    background-color: var(--ql-gray-color);
+    border-radius: 2px;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-community-header__title {
+    flex-grow: 1;
+    text-align: center;
+}
+
+/* HITBOX EXPANSION FIX:
+   Increases clickable area for settings/profile buttons without affecting layout.
+*/
+:is(#ql-root, #ql-inline-root) .ql-community-header .profile-settings,
+:is(#ql-root, #ql-inline-root) .ql-community-header .general-settings,
+:is(#ql-root, #ql-inline-root) .ql-community-header .profile-button {
+    position: relative; /* Anchor for pseudo-element */
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-community-header .profile-settings::after,
+:is(#ql-root, #ql-inline-root) .ql-community-header .general-settings::after,
+:is(#ql-root, #ql-inline-root) .ql-community-header .profile-button::after {
+    content: '';
+    position: absolute;
+    top: -15px;
+    right: -15px;
+    bottom: -15px;
+    left: -15px;
+    background: transparent;
+    z-index: 20;
+}
+
+/* =========================================
+   3. COMMENT THREADS (Thread Block)
+   ========================================= */
+:is(#ql-root, #ql-inline-root) .ql-community-threads {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: var(--spacing-xs);
+    /*
+     * Safe-area padding belongs on the scrollable container, not on
+     * .ql-comment-bar. When overflow:hidden is present on an ancestor
+     * (drawer, .drawer-content), padding-bottom on a flex child at the
+     * bottom of the stack is clipped with no visual effect in Edge mobile.
+     * On a scroll container, padding-bottom correctly adds to scrollable
+     * height, keeping the last thread above the gesture bar + comment-bar.
+     * env() evaluates to 0 where viewport-fit=cover is absent or unsupported.
+     */
+    padding-bottom: max(var(--spacing-xs), var(--ql-safe-bottom, 0px));
+    margin-bottom: 0;
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread {
+    position: relative;
+    padding: var(--spacing-xxs);
+    content-visibility: visible;
+    flex-shrink: 0; /* Prevent thread items from being squashed */
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__load-more {
+    font-size: var(--font-size-sm);
+    text-align: right;
+    color: var(--ql-light-gray-color);
+    padding-left: 66px;
+    display: block;
+    cursor: pointer;
+    text-decoration: none;
+    margin-top: var(--spacing-sm);
+}
+
+/* =========================================
+   4. AVATARS (Strict BEM)
+   ========================================= */
+:is(#ql-root, #ql-inline-root) .ql-avatar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 51px;
+    height: 51px;
+    margin: var(--spacing-md);
+    margin-right: var(--spacing-xl);
+    cursor: pointer;
+    z-index: 1;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-avatar__frame {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 10;
+    pointer-events: none;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-avatar__frame::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: inherit;
+    background-size: cover;
+    background-position: center;
+    z-index: -1;
+    filter: blur(5px);
+    opacity: 0.6;
+    transform: scale(1.05);
+    transition: all 0.3s ease;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-avatar:hover .ql-avatar__frame::after {
+    filter: blur(8px);
+    opacity: 0.8;
+    transform: scale(1.15);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-avatar__image {
+    width: 41px;
+    height: 41px;
+    border-radius: 50%;
+    background-color: var(--ql-gray-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-xxl);
+    font-weight: bold;
+    flex-shrink: 0;
+    border: var(--avatar-small-border-width) solid var(--avatar-border-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 1;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-avatar__image.squared,
+:is(#ql-root, #ql-inline-root) .ql-avatar__frame.squared {
+    border-radius: 0px !important;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-likes .ql-avatar__image {
+    width: 56px;
+    height: 56px;
+}
+
+/* =========================================
+   5. THREAD INFO
+   ========================================= */
+:is(#ql-root, #ql-inline-root) .ql-thread__info {
+    flex-grow: 1;
+    min-width: 0;
+    margin-top: 6px;
+    height: -webkit-fill-available;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__author {
+    font-size: var(--font-size-md);
+    font-weight: bold;
+    /* A Latin name next to the time would otherwise form one left-to-right run on a right-to-left page. */
+    unicode-bidi: isolate;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__date {
+    unicode-bidi: isolate;
+    padding-inline-start: var(--spacing-display);
+    color: var(--ql-light-gray-color);
+    font-size: var(--font-size-xs);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__body {
+    margin-top: -26px;
+    padding-inline-start: 66px;
+    padding-inline-end: 17px;
+    font-size: var(--font-size-md);
+    color: var(--ql-primary-text-color);
+}
+
+/* Each paragraph of a comment takes its own direction (unicode-bidi is not inherited, so every block gets it): a Hebrew
+   comment on an English page, and the reverse. */
+:is(#ql-root, #ql-inline-root) .ql-thread__body .ql-body-container,
+:is(#ql-root, #ql-inline-root) .ql-thread__body .ql-body-container :is(p, li, blockquote, div, h1, h2, h3, h4, h5, h6) {
+    unicode-bidi: plaintext;
+}
+
+#ql-modal .ql-thread .ql-body-container {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__body blockquote {
+    background-color: var(--ql-light-background-color);
+    border-inline-start: 4px solid var(--ql-primary-color);
+    padding: 8px 12px;
+    margin: 6px 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
+    border-radius: 8px;
+    color: var(--ql-text-color);
+    word-break: break-word;
+    box-shadow: var(--ql-shadow);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__body a {
+    text-decoration: none;
+    color: var(--ql-primary-text-color);
+    font-size: var(--font-size-md);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__body p {
+   margin: var(--spacing-xxs);
+}
+
+/* =========================================
+   6. INTERACTIONS
+   ========================================= */
+:is(#ql-root, #ql-inline-root) .ql-thread__like {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-left: var(--spacing-xl);
+    padding-right: var(--spacing-sm);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__like-icon {
+    cursor: pointer;
+    font-size: var(--font-size-xl);
+    color: var(--ql-icon-color);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__like-icon.active {
+    color: var(--ql-active-icon-color);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__like-count {
+    font-size: var(--font-size-xs);
+    color: var(--ql-medium-gray-color);
+    cursor: pointer;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__actions {
+    padding-left: 66px;
+    padding-top: 4px;
+    padding-bottom: 0px;
+    font-size: var(--font-size-xxs);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__action-icon {
+    color: var(--ql-success-color);
+    cursor: pointer;
+    padding-inline-end: var(--spacing-xl);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__action-icon svg {
+    width: 18px !important;
+    height: 18px !important;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-action-text {
+    color: var(--ql-success-color);
+    cursor: pointer;
+    font-size: var(--font-size-xs);
+    padding-bottom: var(--spacing-sm);
+    padding-inline-end: var(--spacing-xl);
+}
+
+/* =========================================
+   7. REPLIES AND NESTED
+   ========================================= */
+:is(#ql-root, #ql-inline-root) .ql-thread__replies {
+    padding-left: var(--spacing-xl);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__replies .ql-thread__replies {
+    margin: var(--spacing-xs);
+    padding-left: 0;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-reply-header {
+    background-color: var(--ql-dark-background-color);
+    padding: var(--spacing-md);
+    margin: 8px;
+    margin-bottom: var(--spacing-sm);
+    border-radius: 5px;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-reply-header .ql-reply-close {
+    float: right;
+    cursor: pointer;
+    font-size: var(--icon-size-md);
+    color: var(--ql-icon-color);
+}
+
+/* =========================================
+   8. AUDIO COMPONENTS
+   ========================================= */
+/* A removed comment kept as a placeholder because it has replies (D28 in the WordPress plugin). */
+:is(#ql-root, #ql-inline-root) .ql-thread--removed .ql-body-container {
+    font-style: italic;
+    opacity: 0.7;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-thread__audio {
+    margin-top: var(--spacing-sm);
+    padding-left: 48px;
+    display: flex;
+    align-items: center;
+}
+
+/* =========================================
+   9. COMMENT BAR (Input Bar)
+   ========================================= */
+:is(#ql-root, #ql-inline-root) .ql-comment-bar {
+    margin-top: auto;
+    flex-shrink: 0;
+    /*
+     * padding-bottom with var(--ql-safe-bottom, 0px) was removed from here.
+     * This element sits at the bottom of an overflow:hidden flex container;
+     * in Edge mobile, any padding added here is clipped by the ancestor and
+     * produces no visual separation from the gesture bar. The safe-area
+     * inset is instead applied to .ql-community-threads (the scrollable
+     * sibling above), which correctly reserves space via its scrollable height.
+     * The bar's own bottom edge aligns with the drawer bottom; the drawer's
+     * padding-bottom in misc.css (var(--ql-safe-bottom, 0px)) absorbs the
+     * gesture bar for both components at once.
+     */
+    border-top: 1px solid var(--ql-dark-background-color);
+    background-color: var(--ql-secondary-color);
+    z-index: 1000;
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    overflow: visible;
+    transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+                border-radius 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+                transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: width, border-radius, transform;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comment-bar:not(.ql-comment-bar--minimized) {
+    animation: qlSlideUpBar 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes qlSlideUpBar {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comments.active .ql-comment-bar {
+    display: flex;
+}
+
+/* MINIMIZED STATE (Bubble) - UX FIX */
+:is(#ql-root, #ql-inline-root) .ql-comment-bar--minimized {
+    width: 50px !important;
+    height: 50px !important;
+    border-radius: 50% !important;
+    /* FIX: Use fixed positioning to prevent clipping by parent overflow */
+    position: fixed !important;
+    right: 20px !important;
+    bottom: 10% !important;
+    left: auto !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    padding: 0 !important;
+    cursor: pointer;
+    z-index: 9010;
+    border: 1px solid var(--ql-medium-gray-color);
+    overflow: hidden;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comment-bar__minimized-icon {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.5) rotate(-90deg);
+    transition: opacity 0.2s ease 0.1s, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: none;
+    color: var(--ql-primary-text-color);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comment-bar--minimized .ql-comment-bar__minimized-icon {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comment-bar__input-container {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.3s ease 0.1s, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding-bottom: var(--spacing-xl);
+    padding-left: var(--spacing-xl);
+    padding-right: var(--spacing-xl);
+    position: relative;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-sm);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comment-bar--minimized .ql-comment-bar__input-container {
+    opacity: 0 !important;
+    transform: translateY(100%);
+    pointer-events: none;
+    display: none !important;
+    transition: opacity 0.1s ease 0s, transform 0.1s ease 0s;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comment-bar--minimized .live-reaction-container,
+:is(#ql-root, #ql-inline-root) .ql-comment-bar--minimized .ql-thread__header {
+    display: none!important;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comment-input {
+    background-color: var(--ql-light-background-color);
+    flex: 1;
+    padding: var(--spacing-md);
+    font-size: var(--font-size-md);
+    outline: none;
+    border: solid 1px var(--ql-light-border-color);
+    max-height: 250px;
+    overflow-y: auto;
+    width: 100%;
+    color: var(--ql-text-color);
+}
+
+:is(#ql-root, #ql-inline-root) .progress-bar {
+    position: absolute;
+    bottom: 6px;
+    left: 46px;
+    height: 4px;
+    background-color: rgb(76, 175, 80);
+    width: 0%;
+    transition: width 0.3s, background-color 0.3s;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comment-input:empty:before {
+    content: attr(placeholder);
+    color: #888;
+    pointer-events: none;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-voice-button,
+:is(#ql-root, #ql-inline-root) .ql-send-button,
+:is(#ql-root, #ql-inline-root) .ql-emoji-button {
+    cursor: pointer;
+    width: max-content;
+    height: max-content
+}
+
+:is(#ql-root, #ql-inline-root) .ql-voice-button:hover {
+    color: var(--ql-primary-color);
+}
+
+/* A suspended cloud tenant: one neutral message in the thread, no composer (ui.js renderTenantSuspendedUI). */
+:is(#ql-root, #ql-inline-root) .ql-thread-view--suspended :is(.ql-comment-bar, .ql-comment-disabled) {
+    display: none !important;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-tenant-suspended {
+    padding: var(--spacing-display);
+    text-align: center;
+    font-size: var(--font-size-md);
+    color: var(--ql-medium-gray-color);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-comment-disabled {
+    padding: var(--spacing-display);
+    text-align: center;
+    font-size: var(--font-size-md);
+    display: none;
+    border-top: 1px solid var(--ql-dark-background-color);
+    color: var(--ql-text-color);
+    position: fixed;
+    bottom: 0px;
+    width: 100%;
+}
+
+/* =========================================
+   10. LIVE STATS & ANIMATIONS
+   ========================================= */
+:is(#ql-root, #ql-inline-root) .ql-live-stats-container {
+    display: flex;
+    align-items: center;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: var(--ql-secondary-text-color);
+    background-color: var(--ql-light-background-color);
+    border-top: 1px solid var(--ql-border-color);
+    border-bottom: 1px solid var(--ql-border-color);
+    animation: liveBarPulse 2s infinite ease-in-out;
+}
+
+/* In the comments drawer's header: the live dot, the watchers and who is typing, next to the title. */
+:is(#ql-root, #ql-inline-root) .drawer-header .ql-live-stats-container {
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    margin-block-start: 4px;
+    padding: 0;
+    background: none;
+    border: 0;
+    animation: none;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+:is(#ql-root, #ql-inline-root) .drawer-header.drawer-header--desktop .ql-live-stats-container {
+    margin-block-start: 0;
+    margin-inline: 12px auto;
+}
+
+:is(#ql-root, #ql-inline-root) .drawer-header .ql-live-stats-container .ql-live-indicator-dot {
+    position: static;
+    display: inline-block;
+    flex: none;
+    margin: 0;
+    margin-inline-end: 4px;
+}
+
+:is(#ql-root, #ql-inline-root) .drawer-header .ql-live-stats-container .ql-icons-outlined {
+    font-size: 16px;
+}
+
+:is(#ql-root, #ql-inline-root) .drawer-header .ql-live-stats-container .typing-indicator {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-status-dot {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    background-color: #44b700;
+    border: 2px solid var(--ql-secondary-color);
+    border-radius: 50%;
+    z-index: 15;
+    display: none;
+    pointer-events: none;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-status-dot--online {
+    display: block;
+}
+
+/* =========================================
+   11. PREVIEWS & TOASTS
+   ========================================= */
+:is(#ql-root, #ql-inline-root) .ql-reply-preview {
+    background-color: var(--ql-dark-background-color);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-share-url {
+    word-break: break-all;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 480px) {
+    :is(#ql-root, #ql-inline-root) .ql-thread__body blockquote {
+        font-size: var(--font-size-xs);
+        padding: 6px 10px;
+        border-left-width: 3px;
+    }
+}
+
+:is(#ql-root, #ql-inline-root) .mention-suggestions{
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 50vh;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-mention-list {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-mention-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-mention-list::-webkit-scrollbar-thumb {
+  background-color: rgba(0,0,0,.2);
+  border-radius: 3px;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-refresh-button {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--ql-secondary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9500;
+    pointer-events: none;
+    color: var(--ql-primary-color);
+    margin-top: 10px;
+}
+
+/* =========================================
+   12. GIF PICKER
+   ========================================= */
+
+/*
+ * Trigger button injected by GifPickerModule._injectTriggerButton into
+ * .ql-comment-bar__input-container, adjacent to the emoji button.
+ * Uses the shared ql-icons-outlined glyph font so no image assets are needed.
+ */
+:is(#ql-root, #ql-inline-root) .ql-gif-picker-btn {
+    cursor: pointer;
+    font-size: var(--icon-size-xxl);
+    color: var(--ql-icon-color);
+    flex-shrink: 0;
+    line-height: 1;
+    transition: color 0.2s ease, transform 0.15s ease;
+    user-select: none;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-gif-picker-btn:hover {
+    color: var(--ql-primary-color);
+    transform: scale(1.1);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-gif-picker-btn:active {
+    transform: scale(0.95);
+}
+
+/* Moderation from the thread: a hidden or pending comment drawn in place for a moderator. */
+:is(#ql-root, #ql-inline-root) .ql-thread--hidden > .ql-thread__header,
+:is(#ql-root, #ql-inline-root) .ql-thread--hidden > .ql-thread__body,
+:is(#ql-root, #ql-inline-root) .ql-thread--pending > .ql-thread__header,
+:is(#ql-root, #ql-inline-root) .ql-thread--pending > .ql-thread__body {
+    opacity: 0.7;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-mod-badge {
+    display: inline-block;
+    margin-inline-start: 6px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 16px;
+    border: 1px solid var(--ql-medium-gray-color);
+    color: var(--ql-medium-gray-color);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-mod-badge--pending {
+    border-color: var(--ql-primary-color);
+    color: var(--ql-primary-color);
+}

@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build output (npm run build:community → dist/, npm run build:cdn → dist-cdn/)
+dist/
+dist-cdn/
+css/dist/
+
+# Environment
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

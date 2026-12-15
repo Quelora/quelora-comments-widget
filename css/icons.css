@@ -1,0 +1,46 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* filepath: quelora/css/icons.css */
+.ql-icons-outlined:not(:has(svg)) {
+    /* Hide the fallback ligature text while keeping the 1em box, so the icon does not resize when the SVG arrives. */
+    color: transparent;
+    text-indent: -9999px;
+    user-select: none;
+}
+
+.ql-svg-icon,
+.ql-icons-outlined {
+    display: inline-flex;
+    vertical-align: middle;
+    line-height: 1;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    font-size: 24px; 
+    width: 1em;
+    height: 1em;
+    justify-content: center;
+    align-items: center;
+}
+
+.ql-icons-outlined svg,
+.ql-svg-icon svg {
+    display: inline-block;
+    vertical-align: middle;
+    width: 100%;
+    height: 100%;
+}
+
+:is(#ql-theme-root, #ql-inline-root)[data-theme="dark"] .ql-svg-icon svg {
+    fill: #DDD;
+}
+
+:is(#ql-root, #ql-inline-root) .community-threads .like-icon.ql-icons-outlined {
+    font-size: 22px;
+}

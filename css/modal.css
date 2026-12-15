@@ -1,0 +1,791 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* filepath: css/modal.css */
+/* =========================================
+   CAPTCHA OVERLAY (unchanged)
+   ========================================= */
+#ql-root .ql-captcha {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    display: none;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    justify-content: center;
+    align-items: center;
+    z-index: 9998;
+    transition: opacity 0.4s ease;
+    flex-direction: column;
+    user-select: none;
+    right: 0;
+}
+@media (min-width: 769px) {
+    #ql-root .ql-captcha {
+        width: 500px;
+    }
+}
+#ql-root .ql-captcha .ql-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+#ql-root .ql-captcha .ql-modal-content {
+    padding: var(--spacing-display);
+    text-align: left;
+    width: 98%;
+}
+#ql-root .ql-captcha #captcha-container {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: var(--spacing-xl);
+    margin: var(--spacing-xl);
+    width: 100%;
+    align-items: center;
+}
+#ql-root .ql-captcha .close-modal {
+    position: relative;
+    float: right;
+    top: -25px;
+}
+
+/* =========================================
+   MODAL: overlay, bottom sheet (< 769 px), centered dialog (>= 769 px)
+   #ql-modal > .ql-container[role=dialog] > [.ql-modal-header, .ql-body, .ql-modal-footer]
+   ========================================= */
+#ql-root .ql-modal {
+    font-family: var(--ql-font-family-system);
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--ql-overlay);
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    z-index: var(--ql-z-modal, 9998);
+    user-select: none;
+    /* Its own stacking context and compositing layer. The comment bar and its emoji bar are transformed
+       (slide-up and minimise animations, will-change) inside a drawer with `perspective`, so they are
+       composited on their own layer; an engine that sorts that layer against a flat backdrop could paint
+       and hit-test them above it. As a composited layer, the backdrop is ordered by z-index. */
+    isolation: isolate;
+    transform: translateZ(0);
+}
+/* While a dialog is open, the comment bar under the backdrop is flat and takes no pointer input. */
+#ql-root:has(> .ql-modal[data-open="true"]) .ql-comment-bar {
+    pointer-events: none;
+    will-change: auto;
+}
+#ql-root .ql-modal input,
+#ql-root .ql-modal textarea,
+#ql-root .ql-modal .comment-input,
+#ql-root .ql-modal [contenteditable="true"] {
+    user-select: auto;
+}
+
+/* The sheet */
+#ql-root .ql-modal .ql-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    background-color: var(--ql-surface);
+    color: var(--ql-text-strong);
+    border-radius: var(--ql-radius-sheet) var(--ql-radius-sheet) 0 0;
+    box-shadow: var(--ql-sheet-shadow);
+    overflow: hidden;
+    outline: none;
+}
+/* Decorative grab handle (36 x 4, 8 px from the top edge) */
+#ql-root .ql-modal .ql-container::before {
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 2px;
+    background-color: var(--ql-sheet-handle);
+}
+
+/* Header: title + close */
+#ql-root .ql-modal .ql-modal-header {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 56px;
+    padding: 0 8px 0 20px;
+    gap: 8px;
+}
+#ql-root .ql-modal .ql-modal-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--ql-text-strong);
+    overflow-wrap: anywhere;
+}
+#ql-root .ql-modal .ql-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 22px;
+    background: transparent;
+    color: var(--ql-text-muted);
+    cursor: pointer;
+}
+#ql-root .ql-modal .ql-modal-close:hover {
+    background-color: var(--ql-btn-secondary-bg);
+    color: var(--ql-text-strong);
+}
+#ql-root .ql-modal .ql-modal-close svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Body: scrolls inside the sheet, no background of its own */
+#ql-root .ql-modal .ql-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: auto;
+    margin: 0;
+    padding: 8px 20px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    color: var(--ql-text-strong);
+    text-align: left;
+    display: block;
+}
+
+/* Footer: the action bar, inside the sheet */
+#ql-root .ql-modal .ql-modal-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+    width: 100%;
+    padding: 12px 16px calc(16px + var(--ql-safe-bottom, 0px));
+    border-top: 1px solid var(--ql-hairline);
+    background-color: var(--ql-surface);
+}
+#ql-root .ql-modal .ql-modal-footer:empty {
+    display: none;
+}
+#ql-root .ql-modal .ql-modal-footer > div,
+#ql-root .ql-modal .ql-action-bar__row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+}
+#ql-root .ql-modal .ql-modal-footer > .ql-action-bar--stacked {
+    flex-direction: column;
+    gap: 8px;
+}
+
+@media (min-width: 769px) {
+    #ql-root .ql-modal {
+        justify-content: center;
+        align-items: center;
+        padding: 24px;
+    }
+    #ql-root .ql-modal .ql-container {
+        width: 480px;
+        max-width: 100%;
+        max-height: calc(100vh - 96px);
+        max-height: calc(100dvh - 96px);
+        border-radius: var(--ql-radius-dialog);
+        box-shadow: var(--ql-dialog-shadow);
+    }
+    #ql-root .ql-modal .ql-container::before {
+        display: none;
+    }
+    #ql-root .ql-modal .ql-modal-header {
+        min-height: 64px;
+        padding: 0 12px 0 24px;
+    }
+    #ql-root .ql-modal .ql-body {
+        padding: 4px 24px 24px;
+    }
+    #ql-root .ql-modal .ql-modal-footer {
+        padding: 12px 24px;
+    }
+    #ql-root .ql-modal .ql-modal-footer > div,
+    #ql-root .ql-modal .ql-action-bar__row {
+        justify-content: flex-end;
+    }
+}
+
+/* =========================================
+   BUTTON SYSTEM (scoped to the modal; .ql-btn elsewhere is unchanged)
+   .ql-btn--primary | --secondary | --ghost | --danger
+   Legacy classes map onto the variants: .save-button, .send-button -> primary;
+   .close-button -> secondary; .report-button -> ghost; .delete-button -> danger.
+   ========================================= */
+#ql-root .ql-modal .ql-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: var(--ql-btn-height);
+    min-width: 0;
+    margin: 0;
+    padding: 0 20px;
+    border: none;
+    border-radius: var(--ql-radius-btn);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    transform: none;
+    box-shadow: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    background-color: var(--ql-btn-secondary-bg);
+    color: var(--ql-text-strong);
+}
+#ql-root .ql-modal .ql-btn:hover,
+#ql-root .ql-modal .ql-btn:active {
+    transform: none;
+    box-shadow: none;
+}
+#ql-root .ql-modal .ql-btn:focus {
+    outline: none;
+}
+#ql-root .ql-modal .ql-btn:focus-visible,
+#ql-root .ql-modal .ql-modal-close:focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+/* The footer buttons are text-only: icons from older markup are hidden. */
+#ql-root .ql-modal .ql-modal-footer .ql-btn > .ql-icons-outlined {
+    display: none;
+}
+
+/* Action bar layout: secondary keeps its size, the primary action fills the rest (mobile). */
+#ql-root .ql-modal .ql-modal-footer .ql-btn {
+    min-width: 112px;
+}
+#ql-root .ql-modal .ql-modal-footer .ql-btn--primary,
+#ql-root .ql-modal .ql-modal-footer .save-button,
+#ql-root .ql-modal .ql-modal-footer .send-button {
+    flex: 1 1 auto;
+}
+/* A lone action (e.g. only Close) fills the row on mobile */
+#ql-root .ql-modal .ql-modal-footer .ql-btn:only-child {
+    flex: 1 1 auto;
+}
+#ql-root .ql-modal .ql-action-bar__row--extra .ql-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+}
+
+/* Secondary: .ql-btn--secondary, .close-button */
+#ql-root .ql-modal .close-button,
+#ql-root .ql-modal .ql-btn--secondary {
+    background-color: var(--ql-btn-secondary-bg);
+    color: var(--ql-text-strong);
+}
+#ql-root .ql-modal .close-button:hover,
+#ql-root .ql-modal .ql-btn--secondary:hover {
+    background-color: var(--ql-btn-secondary-hover);
+    color: var(--ql-text-strong);
+}
+#ql-root .ql-modal .close-button:active,
+#ql-root .ql-modal .ql-btn--secondary:active {
+    background-color: var(--ql-btn-secondary-active);
+}
+
+/* Ghost: .ql-btn--ghost, .report-button (tertiary action in the edit modal) */
+#ql-root .ql-modal .report-button,
+#ql-root .ql-modal .ql-btn--ghost {
+    background-color: transparent;
+    color: var(--ql-primary-strong);
+}
+#ql-root .ql-modal .report-button:hover,
+#ql-root .ql-modal .ql-btn--ghost:hover {
+    background-color: var(--ql-selected-tint);
+    color: var(--ql-primary-strong);
+}
+#ql-root .ql-modal .report-button:active,
+#ql-root .ql-modal .ql-btn--ghost:active {
+    background-color: var(--ql-selected-tint);
+    color: var(--ql-primary-strong-hover);
+}
+
+/* Danger: .ql-btn--danger, .delete-button */
+#ql-root .ql-modal .delete-button,
+#ql-root .ql-modal .ql-btn--danger {
+    background-color: var(--ql-danger);
+    color: var(--ql-on-danger);
+}
+#ql-root .ql-modal .delete-button:hover,
+#ql-root .ql-modal .ql-btn--danger:hover {
+    background-color: var(--ql-danger-hover);
+    color: var(--ql-on-danger);
+}
+#ql-root .ql-modal .delete-button:active,
+#ql-root .ql-modal .ql-btn--danger:active {
+    background-color: var(--ql-danger-active);
+}
+/* In the second row of a 3-4 action bar the tertiary actions are text buttons. */
+#ql-root .ql-modal .ql-action-bar__row--extra .delete-button,
+#ql-root .ql-modal .ql-action-bar__row--extra .ql-btn--danger {
+    background-color: transparent;
+    color: var(--ql-danger);
+}
+#ql-root .ql-modal .ql-action-bar__row--extra .delete-button:hover,
+#ql-root .ql-modal .ql-action-bar__row--extra .ql-btn--danger:hover {
+    background-color: var(--ql-danger-tint);
+}
+/* Delete countdown ("Cancel (5)"): a tint, so it reads as "undo" */
+#ql-root .ql-modal .delete-button.counting,
+#ql-root .ql-modal .ql-btn--danger.counting {
+    background-color: var(--ql-danger-tint);
+    color: var(--ql-danger);
+    box-shadow: inset 0 0 0 1px var(--ql-danger);
+}
+
+/* Primary: .ql-btn--primary, .save-button, .send-button (declared last: wins over the legacy classes) */
+#ql-root .ql-modal .save-button,
+#ql-root .ql-modal .send-button,
+#ql-root .ql-modal .ql-btn--primary {
+    background-color: var(--ql-primary-strong);
+    color: var(--ql-on-primary);
+}
+#ql-root .ql-modal .save-button:hover,
+#ql-root .ql-modal .send-button:hover,
+#ql-root .ql-modal .ql-btn--primary:hover {
+    background-color: var(--ql-primary-strong-hover);
+    color: var(--ql-on-primary);
+}
+#ql-root .ql-modal .save-button:active,
+#ql-root .ql-modal .send-button:active,
+#ql-root .ql-modal .ql-btn--primary:active {
+    background-color: var(--ql-primary-strong-active);
+}
+
+/* Disabled (all variants) */
+#ql-root .ql-modal .ql-btn:disabled,
+#ql-root .ql-modal .ql-btn[aria-disabled="true"] {
+    background-color: var(--ql-btn-disabled-bg);
+    color: var(--ql-btn-disabled-text);
+    cursor: not-allowed;
+    opacity: 1;
+}
+#ql-root .ql-modal .ql-action-bar__row--extra .ql-btn:disabled {
+    background-color: transparent;
+}
+
+/* Loading: keeps the width, shows a spinner in place of the label */
+#ql-root .ql-modal .ql-btn.loading,
+#ql-root .ql-modal .ql-btn[aria-busy="true"] {
+    color: transparent !important;
+    cursor: progress;
+}
+#ql-root .ql-modal .ql-btn.loading:disabled,
+#ql-root .ql-modal .ql-btn[aria-busy="true"]:disabled {
+    background-color: var(--ql-primary-strong);
+}
+#ql-root .ql-modal .ql-btn.loading::after,
+#ql-root .ql-modal .ql-btn[aria-busy="true"]::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border: 3px solid var(--ql-on-primary);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: ql-btn-spin 0.8s linear infinite;
+}
+#ql-root .ql-modal .ql-spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 3px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: ql-btn-spin 0.8s linear infinite;
+}
+@keyframes ql-btn-spin {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #ql-root .ql-modal .ql-btn.loading::after,
+    #ql-root .ql-modal .ql-btn[aria-busy="true"]::after,
+    #ql-root .ql-modal .ql-spinner {
+        animation-duration: 2.4s;
+    }
+}
+
+@media (min-width: 769px) {
+    #ql-root .ql-modal .ql-btn {
+        height: 44px;
+    }
+    #ql-root .ql-modal .ql-modal-footer .ql-btn--primary,
+    #ql-root .ql-modal .ql-modal-footer .save-button,
+    #ql-root .ql-modal .ql-modal-footer .send-button {
+        flex: 0 0 auto;
+        min-width: 160px;
+    }
+    #ql-root .ql-modal .ql-action-bar__row--extra .ql-btn,
+    #ql-root .ql-modal .ql-modal-footer .ql-btn:only-child {
+        flex: 0 0 auto;
+        min-width: 112px;
+    }
+}
+
+/* Visually hidden, still reachable by keyboard and screen readers */
+#ql-root .ql-visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0;
+}
+
+/* =========================================
+   REPORT DIALOG
+   ========================================= */
+#ql-root .ql-modal .report-content {
+    text-align: left;
+}
+#ql-root .ql-modal .report-content .report-question {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 24px;
+    text-align: left;
+    color: var(--ql-text-strong);
+}
+#ql-root .ql-modal .report-content .adv {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 0;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: left;
+    color: var(--ql-text-muted);
+}
+#ql-root .ql-modal .report-content .adv .ql-icons-outlined {
+    flex-shrink: 0;
+    margin-top: 0;
+    font-size: 18px;
+    line-height: 18px;
+}
+#ql-root .ql-modal .report-content .adv .ql-svg-icon svg,
+#ql-root .ql-modal .report-offline .ql-svg-icon svg {
+    fill: currentColor;
+}
+#ql-root .ql-modal .report-options-list {
+    list-style: none;
+    width: 100%;
+    margin: 16px 0 0;
+    padding: 0;
+    background-color: transparent;
+    border: 1px solid var(--ql-hairline);
+    border-radius: var(--ql-radius-card);
+    overflow: hidden;
+    text-align: left;
+}
+#ql-root .ql-modal .report-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ql-row-height);
+    padding: 0 16px;
+    border-bottom: 1px solid var(--ql-hairline);
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--ql-text-strong);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+#ql-root .ql-modal .report-option:last-child {
+    border-bottom: none;
+}
+#ql-root .ql-modal .report-option:hover {
+    background-color: var(--ql-surface-muted);
+    color: var(--ql-text-strong);
+}
+#ql-root .ql-modal .report-option.selected,
+#ql-root .ql-modal .report-option:has(input:checked) {
+    background-color: var(--ql-selected-tint);
+    color: var(--ql-text-strong);
+    font-weight: 600;
+}
+/* Custom radio: a ring, filled when checked */
+#ql-root .ql-modal .report-option__radio,
+#ql-root .ql-modal .block-user-box {
+    position: relative;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    box-sizing: border-box;
+    border: 2px solid var(--ql-field-border);
+    border-radius: 50%;
+    background-color: var(--ql-field-bg);
+}
+#ql-root .ql-modal .report-option input:checked + .report-option__radio {
+    border-color: var(--ql-primary-strong);
+}
+#ql-root .ql-modal .report-option input:checked + .report-option__radio::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--ql-primary-strong);
+}
+#ql-root .ql-modal .report-option input:focus-visible + .report-option__radio,
+#ql-root .ql-modal .block-user-label input:focus-visible + .block-user-box {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+#ql-root .ql-modal #report-observation-container {
+    margin: 12px 0 0;
+}
+#ql-root .ql-modal .report-observation {
+    width: 100%;
+    min-height: 80px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+/* "Hide this member's content": a neutral checkbox row */
+#ql-root .ql-modal .block-user-container {
+    margin-top: 12px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    text-align: left;
+}
+#ql-root .ql-modal .block-user-label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ql-row-height);
+    padding: 4px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 22px;
+    color: var(--ql-text-strong);
+    cursor: pointer;
+}
+#ql-root .ql-modal .block-user-box {
+    border-radius: 6px;
+}
+#ql-root .ql-modal .block-user-label input:checked + .block-user-box {
+    border-color: var(--ql-primary-strong);
+    background-color: var(--ql-primary-strong);
+}
+#ql-root .ql-modal .block-user-label input:checked + .block-user-box::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 6px;
+    height: 11px;
+    border: solid var(--ql-on-primary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+#ql-root .ql-modal .report-offline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px;
+    text-align: center;
+    color: var(--ql-text-muted);
+}
+
+/* =========================================
+   Report Success State
+   ========================================= */
+#ql-root .ql-modal .report-success-content {
+    padding: var(--spacing-xxxl);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+#ql-root .ql-modal .report-success-icon {
+    color: var(--ql-success-color);
+    font-size: 64px;
+    line-height: 1.1; 
+    padding-bottom: 6px; 
+    margin-bottom: var(--spacing-xl);
+    display: inline-block;
+    overflow: visible;
+}
+#ql-root .ql-modal .report-success-title {
+    font-size: var(--font-size-xl);
+    font-weight: bold;
+    margin: 0;
+    color: var(--ql-primary-text-color);
+}
+#ql-root .ql-modal .report-success-msg {
+    font-size: var(--font-size-sm);
+    opacity: 0.8;
+    margin-top: var(--spacing-sm);
+    color: var(--ql-text-color);
+}
+#ql-root .ql-modal .ql-to-work,
+#ql-root .ql-modal .comment-to-edit {
+    background-color: var(--ql-bw-background-color);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    border: solid 1px var(--ql-light-border-color);
+    border-radius: 5px;
+    color: var(--ql-primary-text-color);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+    gap: var(--spacing-xl);
+}
+#ql-root .ql-modal .edit-container {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px;
+    width: -webkit-fill-available;
+}
+#ql-root .ql-modal .edit-container .input-container {
+    display: flex;
+    flex-direction: column;
+    align-items: baseline;
+    position: relative;
+    width: 100%;
+}
+#ql-root .ql-modal .edit-container .ql-icons-outlined {
+    cursor: pointer;
+}
+#ql-root .ql-modal .comment-input {
+    background-color: var(--ql-light-background-color);
+    flex: 1;
+    padding: var(--spacing-md);
+    font-size: var(--font-size-xl);
+    outline: none;
+    transition: background-color 0.3s, box-shadow 0.3s;
+    color: var(--ql-text-color);
+    border: solid 1px var(--ql-light-border-color);
+    width: -webkit-fill-available;
+    max-height: 250px;
+    overflow-y: auto;
+}
+#ql-root .ql-modal .comment-to-edit .ql-icons-outlined {
+    font-size: var(--icon-size-xxxl);
+}
+#ql-root .ql-modal .progress-bar {
+    height: 4px;
+    background-color: #4caf50;
+    width: 0%;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+#ql-root .ql-modal .progress-bar.full {
+    background-color: #f44336;
+}
+#ql-root .ql-modal .comment-input::placeholder {
+    color: var(--ql-placeholder-color);
+}
+#ql-root .ql-modal .edit-comment-container {
+    display: flex;
+    flex-direction: column;
+    margin: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: 5px;
+}
+#ql-root .ql-modal .transcript-text {
+    flex: 1;
+    margin-left: var(--spacing-md);
+    font-size: var(--font-size-md);
+    color: var(--ql-primary-text-color);
+    white-space: pre-wrap;
+    max-height: 200px;
+    overflow-y: auto;
+}
+#ql-root .ql-modal .avatar {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+}
+
+#ql-root .ql-modal .edit-container .input-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+#ql-root .ql-modal .edit-container .input-container .emoji-button {
+    position: absolute;
+    right: 12px;
+    bottom: 6px;
+    z-index: 10;
+    cursor: pointer;
+    background: transparent;
+}
+
+#ql-root .ql-modal .comment-input {
+    padding-right: 40px !important;
+    position: relative;
+    z-index: 1;
+}
+
+#ql-root .ql-modal .progress-bar {
+    margin-top: -2px;
+    z-index: 2;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    bottom: 0px;
+    left: 0px;
+}
+/* Moderation from the thread: the moderator's row of the comment menu; an armed destructive button reads as a
+   warning before its second click. */
+#ql-root .ql-modal .ql-action-bar__row--moderation .ql-mod-button[data-armed="true"] {
+    background-color: var(--ql-danger-tint);
+}

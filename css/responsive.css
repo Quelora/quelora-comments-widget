@@ -1,0 +1,62 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* filepath: quelora/css/responsive.css */
+@media (min-width: 769px) {
+    :is(#ql-root, #ql-inline-root) .ql-comments,
+    :is(#ql-root, #ql-inline-root) .ql-likes,
+    :is(#ql-root, #ql-inline-root) .ql-community-profile {
+        max-width: 500px;
+        left: unset !important;
+        border-top-left-radius: unset !important;
+        border-top-right-radius: unset !important;
+        box-shadow: -4px 0 10px rgba(0, 0, 0, 0.2);
+        right: 0;
+    }
+    :is(#ql-root, #ql-inline-root) .ql-comments .setting-comment,
+    :is(#ql-root, #ql-inline-root) .ql-modal .setting-comment {
+        display: initial;
+    }
+    :is(#ql-root, #ql-inline-root) .ql-community-header::before {
+        position: unset !important;
+        top: unset !important;
+        left: unset !important;
+        transform: unset !important;
+        width: unset !important;
+        height: unset !important;
+        background-color: unset !important;
+        border-radius: unset !important;
+    }
+    :is(#ql-root, #ql-inline-root) .drawer {
+        left: unset;
+        right: 0;
+        border-radius: 0;
+        box-shadow: 0 -10px 20px rgba(0, 0, 0, 0.3) !important;
+        width: 500px;
+    }
+    :is(#ql-root, #ql-inline-root) .drawer-header::before {
+        position: unset;
+    }
+}
+@media (max-width: 768px) {
+    :is(#ql-root, #ql-inline-root) .ql-comments .setting-comment {
+        display: none;
+    }
+    :is(#ql-root, #ql-inline-root) .drawer {
+        width: 100%;
+        min-width: none;
+        max-width: none;
+        box-shadow: 0 -10px 20px rgba(0, 0, 0, 0.3) !important;
+    }
+    :is(#ql-root, #ql-inline-root) .ql-comments #ql-send {
+        display: none;
+    }
+    :is(#ql-root, #ql-inline-root) .ql-comments .emoji-button {
+        display: none !important;
+    }
+}

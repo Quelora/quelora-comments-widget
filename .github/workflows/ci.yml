@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      # Includes test/community-hosts.test.mjs (the community build names no third-party host) and
+      # test/cdn-build.test.mjs (the CDN build differs from it only by the third-party constant).
+      - name: Tests
+        run: npm test
+      - name: Community build
+        run: npm run build:community
+      - name: CDN build
+        run: npm run build:cdn
+      # A second community build must give byte-identical files.
+      - name: Reproducible community build
+        run: |
+          mv dist dist-first
+          npm run build:community
+          diff -r dist-first dist
+          rm -rf dist-first

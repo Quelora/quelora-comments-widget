@@ -1,0 +1,281 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+:root {
+    --ql-follow-button-bg: rgba(255, 255, 255, 0.1);
+    --ql-follow-button-color: #1fa8f5;
+    --ql-follow-button-border: rgba(255, 255, 255, 0.2);
+    --ql-follow-button-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+    --ql-follow-button-hover-bg: rgba(255, 255, 255, 0.15);
+    --ql-follow-button-hover-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    --ql-follow-button-active-bg: rgba(255, 255, 255, 0.05);
+    --ql-follow-button-active-scale: 0.97;
+    --ql-follow-button-hover-scale: 1.03;
+    --ql-follow-button-radius: 18px;
+    --ql-follow-button-active-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    --ql-follow-button-active-bg-profile: #1fa8f5;
+    --ql-follow-button-active-bg-list: #5EE6E6;
+    --ql-color: #1BCBFC;
+    --ql-primary-color: #1fa8f5;
+    --ql-primary-text-color: #fefefe;
+    --ql-secondary-color: #1e1e1e;
+    --ql-background-color: #121212;
+    --ql-bw-background-color: #000000;
+    --ql-light-border-color: #1a1a1a;
+    --ql-border-color: #2c2c2c;
+    --ql-dark-background-color: #2a2a2a;
+    --ql-light-background-color: #1a1a1a;
+    --ql-gray-color: #888888;
+    --ql-medium-gray-color: #b0b0b0;
+    --ql-light-gray-color: #cccccc;
+    --ql-error-color: #ff3b30;
+    --ql-success-color: #34c759;
+    --ql-warning-color: #ff4d4d;
+    --ql-hover-warning-color: #ff1a1a;
+    --ql-text-color: #f5f5f5;
+    --ql-placeholder-color: #757575;
+    --ql-icon-color: #e0e0e0;
+    --ql-active-icon-color: #ed4956;
+    --ql-interaction-count-color: #a6a6a6;
+    --ql-gold-color: #FFD700;
+    --ql-accent-color: #2c2c2c;
+    --ql-frosted-bg: rgba(18, 18, 18, 0.8);
+    --ql-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --ql-level-0-color: #1a1a1a;
+    --ql-level-1-color: #242424;
+    --ql-level-2-color: #2d2d2d;
+    --ql-level-3-color: #363636;
+    --ql-level-4-color: #3f3f3f;
+    --ql-level-5-color: #484848;
+    --ql-level-6-color: #515151;
+    --ql-level-7-color: #5a5a5a;
+    --ql-level-8-color: #636363;
+    --ql-level-9-color: #6c6c6c;
+    --ql-level-default-color: #000000;
+    --avatar-border-width: 3px;
+    --avatar-small-border-width: 1px;
+    --avatar-border-color: #2c2c2c;
+    --avatar-shadow-1: 0 3px 6px rgba(0, 0, 0, 0.3);
+    --avatar-shadow-2: 0 3px 6px rgba(0, 0, 0, 0.4);
+    --font-size-xxxs: 8px;
+    --font-size-xxs: 10px;
+    --font-size-xs: 12px;
+    --font-size-sm: 13px;
+    --font-size-md: 14px;
+    --font-size-lg: 15px;
+    --font-size-xl: 17px;
+    --font-size-xxl: 19px;
+    --font-size-xxxl: 23px;
+    --font-size-display: 25px;
+    --icon-size-sm: 14px;
+    --icon-size-md: 16px;
+    --icon-size-lg: 18px;
+    --icon-size-xl: 20px;
+    --icon-size-xxl: 22px;
+    --icon-size-xxxl: 24px;
+    --icon-size-display: 25px;
+    --icon-size-push: 36px;
+    --spacing-xxs: 2px;
+    --spacing-xs: 4px;
+    --spacing-sm: 5px;
+    --spacing-md: 6px;
+    --spacing-lg: 8px;
+    --spacing-xl: 10px;
+    --spacing-xxl: 12px;
+    --spacing-xxxl: 15px;
+    --spacing-display: 20px;
+    --ql-language-select-height: 48px;
+    --ql-suboption-indent: 20px;
+    --ql-option-description-color: var(--ql-light-gray-color);
+    --ql-language-select-icon-size: 24px;
+    --ql-theme-group-padding: 12px;
+    --ql-toast-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --ql-toast-border-radius: 12px;
+    --ql-toast-padding: var(--spacing-xl);
+    --ql-toast-gap: var(--spacing-lg);
+    --ql-toast-title-margin: var(--spacing-xs);
+    --ql-toast-close-size: 24px;
+    --ql-font-family-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* Sheet, dialog and button system (dark, the default). Hosts may override any of these. */
+    --ql-primary-rgb: 31, 168, 245;
+    --ql-surface: #1B1D21;
+    --ql-surface-muted: #131417;
+    --ql-surface-card: #24272C;
+    --ql-text-strong: #F2F3F5;
+    --ql-text-muted: #A9AFB8;
+    --ql-hairline: #33363C;
+    --ql-field-bg: #131417;
+    --ql-field-border: #757C87;
+    --ql-primary-strong: #3DB2F6;
+    --ql-primary-strong-hover: #66C2F8;
+    --ql-primary-strong-active: #8FD2FA;
+    --ql-on-primary: #06263D;
+    --ql-btn-secondary-bg: #2C2F35;
+    --ql-btn-secondary-hover: #363A41;
+    --ql-btn-secondary-active: #41454D;
+    --ql-segment-selected: #474B53;
+    --ql-btn-disabled-bg: #2C2F35;
+    --ql-btn-disabled-text: #757C87;
+    --ql-danger: #FF7A6E;
+    --ql-danger-hover: #FF9187;
+    --ql-danger-active: #FFA79F;
+    --ql-on-danger: #2A0B09;
+    --ql-danger-tint: #3A1A18;
+    --ql-selected-tint: #1F3241;
+    --ql-switch-off: #7A808A;
+    --ql-focus-color: #7CCBFA;
+    --ql-focus-ring: rgba(124, 203, 250, 0.28);
+    --ql-overlay: rgba(0, 0, 0, 0.6);
+    --ql-sheet-handle: #4A4F57;
+    --ql-sheet-shadow: 0 -8px 32px rgba(0, 0, 0, 0.5);
+    --ql-dialog-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    --ql-radius-sheet: 20px;
+    --ql-radius-dialog: 16px;
+    --ql-radius-card: 12px;
+    /* Stacking: the drawers (with the comment bar and its emoji bar) stay under the modal backdrop. */
+    --ql-z-drawer: 9000;
+    --ql-z-modal: 9998;
+    --ql-radius-field: 10px;
+    --ql-radius-btn: 12px;
+    --ql-btn-height: 48px;
+    --ql-row-height: 52px;
+}
+
+:is(#ql-theme-root, #ql-inline-root)[data-theme="light"] {
+    --ql-follow-button-bg: rgba(255, 255, 255, 0.9);
+    --ql-follow-button-color: #007AFF;
+    --ql-follow-button-border: rgba(0, 0, 0, 0.1);
+    --ql-follow-button-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    --ql-follow-button-hover-bg: rgba(245, 245, 245, 0.95);
+    --ql-follow-button-hover-shadow: 0 4px 8px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    --ql-follow-button-active-bg: rgba(230, 230, 230, 0.85);
+    --ql-follow-button-active-bg-profile: #66BFFF;
+    --ql-follow-button-active-bg-list: #5EE6E6;
+    --ql-color: #1BCBFC;
+    --ql-primary-color: #1fa8f5;
+    --ql-primary-text-color: #333;
+    --ql-secondary-color: #F2F2F2;
+    --ql-background-color: #FFFAFA;
+    --ql-border-color: #dbdbdb;
+    --ql-dark-background-color: #e6e6e6;
+    --ql-bw-background-color: #FFFFFF;
+    --ql-light-background-color: #F2F2F2;
+    --ql-light-border-color: #dbdbdb;
+    --ql-gray-color: lightgray;
+    --ql-medium-gray-color: #666;
+    --ql-light-gray-color: #999;
+    --ql-error-color: red;
+    --ql-success-color: #3897f0;
+    --ql-warning-color: #ff4d4d;
+    --ql-hover-warning-color: #ff1a1a;
+    --ql-text-color: #333;
+    --ql-gold-color: #5f551a;
+    --ql-placeholder-color: #999;
+    --ql-icon-color: #333;
+    --ql-active-icon-color: #ed4956;
+    --ql-interaction-count-color: #8e8e8e;
+    --ql-level-0-color: #f8f8f8;
+    --ql-level-1-color: #e0e0e0;
+    --ql-level-2-color: #d0d0d0;
+    --ql-level-3-color: #c0c0c0;
+    --ql-level-4-color: #b0b0b0;
+    --ql-level-5-color: #a0a0a0;
+    --ql-level-6-color: #909090;
+    --ql-level-7-color: #808080;
+    --ql-level-8-color: #707070;
+    --ql-level-9-color: #606060;
+    --ql-level-default-color: #ffffff;
+    --avatar-small-border-width: 1px;
+    --avatar-border-width: 3px;
+    --avatar-border-color: #fff;
+    --avatar-shadow-1: 0 3px 6px rgba(0, 0, 0, 0.16);
+    --avatar-shadow-2: 0 3px 6px rgba(0, 0, 0, 0.23);
+
+    /* Sheet, dialog and button system (light). */
+    --ql-surface: #FFFFFF;
+    --ql-surface-muted: #F5F6F8;
+    --ql-surface-card: #FFFFFF;
+    --ql-text-strong: #1C1F24;
+    --ql-text-muted: #5B6370;
+    --ql-hairline: #E3E6EA;
+    --ql-field-bg: #FFFFFF;
+    --ql-field-border: #8A919C;
+    --ql-primary-strong: #0A6CBF;
+    --ql-primary-strong-hover: #085A9F;
+    --ql-primary-strong-active: #074B85;
+    --ql-on-primary: #FFFFFF;
+    --ql-btn-secondary-bg: #EDEFF2;
+    --ql-btn-secondary-hover: #E2E5EA;
+    --ql-btn-secondary-active: #D6DAE0;
+    --ql-segment-selected: #FFFFFF;
+    --ql-btn-disabled-bg: #EDEFF2;
+    --ql-btn-disabled-text: #8A919C;
+    --ql-danger: #C2312A;
+    --ql-danger-hover: #A82820;
+    --ql-danger-active: #8F2019;
+    --ql-on-danger: #FFFFFF;
+    --ql-danger-tint: #FDECEA;
+    --ql-selected-tint: #EAF3FC;
+    --ql-switch-off: #7B828D;
+    --ql-focus-color: #0A6CBF;
+    --ql-focus-ring: rgba(10, 108, 191, 0.18);
+    --ql-overlay: rgba(16, 18, 22, 0.48);
+    --ql-sheet-handle: #C4C9D0;
+    --ql-sheet-shadow: 0 -8px 32px rgba(0, 0, 0, 0.18);
+    --ql-dialog-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+}
+
+/*
+ * --ql-primary-strong (button fill, focus color) is derived from the host's --ql-primary-color, so a host that
+ * re-brands the widget re-brands its buttons too. Dark mixes the brand color toward white (light fill, dark
+ * text); light mixes it toward black (dark fill, white text). Browsers without color-mix() keep the static
+ * values above. The derived tokens are declared on #ql-theme-root as well as :root so that a host override
+ * placed on either element is the one they mix from.
+ */
+@supports (color: color-mix(in oklab, red 50%, blue)) {
+    :root,
+    #ql-theme-root,
+    #ql-inline-root {
+        --ql-primary-strong: color-mix(in srgb, var(--ql-primary-color) 88%, #FFFFFF);
+        --ql-primary-strong-hover: color-mix(in srgb, var(--ql-primary-strong) 80%, #FFFFFF);
+        --ql-primary-strong-active: color-mix(in srgb, var(--ql-primary-strong) 62%, #FFFFFF);
+        --ql-focus-color: color-mix(in srgb, var(--ql-primary-color) 60%, #FFFFFF);
+        --ql-focus-ring: color-mix(in srgb, var(--ql-focus-color) 28%, transparent);
+        --ql-selected-tint: color-mix(in srgb, var(--ql-primary-strong) 16%, var(--ql-surface));
+    }
+
+    :is(#ql-theme-root, #ql-inline-root)[data-theme="light"] {
+        --ql-primary-strong: color-mix(in oklab, var(--ql-primary-color) 75%, #000000);
+        --ql-primary-strong-hover: color-mix(in oklab, var(--ql-primary-strong) 85%, #000000);
+        --ql-primary-strong-active: color-mix(in oklab, var(--ql-primary-strong) 72%, #000000);
+        --ql-focus-color: var(--ql-primary-strong);
+        --ql-focus-ring: color-mix(in srgb, var(--ql-primary-strong) 18%, transparent);
+        --ql-selected-tint: color-mix(in srgb, var(--ql-primary-strong) 9%, var(--ql-surface));
+    }
+}
+
+:is(#ql-root, #ql-inline-root) *,
+:is(#ql-root, #ql-inline-root) *::before,
+:is(#ql-root, #ql-inline-root) *::after {
+    box-sizing: inherit;
+}
+
+:is(#ql-root, #ql-inline-root) {
+    box-sizing: border-box;
+    font-family: var(--ql-font-family-system);
+    font-size: var(--font-size-md);
+    line-height: 1.5;
+    color: var(--ql-text-color);
+    text-align: left;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}

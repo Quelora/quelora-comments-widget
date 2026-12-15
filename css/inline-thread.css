@@ -1,0 +1,1107 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* filepath: quelora/css/inline-thread.css */
+/*
+ * The comments box in the page on desktop (`thread.inlineDesktop`, js/ui/threadHost.js, js/ui/inlineBox/).
+ *
+ * The box is its own component inside #ql-inline-root, a section the widget adds to the page container the host
+ * offers; the drawer's thread view never leaves the drawer. Every rule below except the first is scoped to
+ * #ql-inline-root, and the box uses only `ql-box` classes, so nothing here reaches the drawer, mobile widths or a page
+ * with the switch off. This sheet has:
+ *  1. the drawer's thread view: no box of its own (the drawer lays out its children);
+ *  2. the root: no card, the page's own background, and a stop to the typography a theme sets on its content;
+ *  3. a reset of the elements a theme styles by type inside a post (paragraphs, lists, links, buttons...). It sits at
+ *     specificity (1,0,0): above the theme's type and class selectors, below every rule of the box;
+ *  4. the box: heading and order, composer, guest prompt, the bounded list, comments, replies and menu.
+ */
+
+/* 1. In the drawer the view generates no box. */
+#ql-root .ql-comments .ql-thread-view {
+    display: contents;
+}
+
+/* 2. The root. */
+#ql-inline-root {
+    --ql-box-gap: 12px;
+    --ql-box-avatar: 40px;
+    --ql-box-reply-avatar: 32px;
+    --ql-box-line: color-mix(in srgb, var(--ql-text-muted) 30%, transparent);
+    /* The list's end gutter, between the comments' text and its scrollbar. */
+    --ql-box-gutter: 6px;
+    display: block;
+    position: relative;
+    isolation: isolate;
+    margin: 32px 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ql-text-strong);
+    font-family: inherit;
+    font-size: 15px;
+    font-style: normal;
+    font-variant: normal;
+    line-height: 1.55;
+    text-indent: 0;
+    text-shadow: none;
+    word-spacing: normal;
+    white-space: normal;
+    hyphens: manual;
+    text-align: start;
+    /* Room for the host's sticky header when the page scrolls to the box; the host may override it. */
+    scroll-margin-top: var(--ql-inline-scroll-margin, 72px);
+}
+
+#ql-inline-root[hidden] {
+    display: none;
+}
+
+/* 3. Elements a theme styles by type: back to the browser's defaults, which the box's own rules then style. */
+#ql-inline-root :where(.ql-box) :where(p, a, ul, ol, li, dl, dt, dd, blockquote, pre, code, kbd, samp, h1, h2, h3,
+h4, h5, h6, figure, figcaption, img, hr, table, caption, thead, tbody, tfoot, tr, th, td, strong, em, del, ins, mark,
+small, sub, sup, abbr, cite, q, time, details, summary, button, textarea, label, article, svg) {
+    all: revert;
+    box-sizing: inherit;
+}
+
+#ql-inline-root .ql-box [hidden] {
+    display: none !important;
+}
+
+/* The member menu and the mention list are lists: their own values, which a theme's list rules would change. */
+#ql-inline-root .ql-mention-list,
+#ql-inline-root .ql-profile-dropup__menu {
+    list-style: none;
+    margin: 0;
+    padding: 8px 0;
+}
+
+/* 4. The box. */
+#ql-inline-root .ql-box {
+    display: block;
+    border-top: 1px solid var(--ql-hairline);
+    padding-top: 24px;
+    font: inherit;
+    color: inherit;
+}
+
+#ql-inline-root .ql-box button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+#ql-inline-root .ql-box :is(button, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+
+#ql-inline-root .ql-box .ql-box__icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#ql-inline-root .ql-box .ql-box__visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Heading and order. */
+#ql-inline-root .ql-box__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 20px;
+}
+
+#ql-inline-root .ql-box .ql-box__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ql-text-strong);
+}
+
+/* Focused from code (the comment button, a link): no ring. Reached with the keyboard: the ring above. */
+#ql-inline-root .ql-box .ql-box__title:focus:not(:focus-visible) {
+    outline: none;
+}
+
+#ql-inline-root .ql-box__sort {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--ql-surface-muted);
+}
+
+#ql-inline-root .ql-box .ql-box__sort-option {
+    min-height: 32px;
+    margin: 0;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ql-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+#ql-inline-root .ql-box .ql-box__sort-option[aria-pressed="true"] {
+    background: var(--ql-segment-selected);
+    color: var(--ql-text-strong);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* Avatars. */
+#ql-inline-root .ql-box .ql-box__avatar {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ql-box-avatar);
+    height: var(--ql-box-avatar);
+    border-radius: 50%;
+    background-color: var(--ql-selected-tint);
+    background-position: center;
+    background-size: cover;
+    color: var(--ql-primary-strong);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+#ql-inline-root .ql-box .ql-box__avatar--reply {
+    width: var(--ql-box-reply-avatar);
+    height: var(--ql-box-reply-avatar);
+    font-size: 12px;
+}
+
+#ql-inline-root .ql-box .ql-box__avatar--squared {
+    border-radius: 8px;
+}
+
+#ql-inline-root .ql-box .ql-box__avatar-frame {
+    position: absolute;
+    inset: -12%;
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+#ql-inline-root .ql-box .ql-box__avatar-button {
+    flex: none;
+    align-self: flex-start;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+}
+
+/* Buttons. */
+#ql-inline-root .ql-box .ql-box__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    margin: 0;
+    padding: 8px 16px;
+    border: 1px solid var(--ql-hairline);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ql-text-strong);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+#ql-inline-root .ql-box .ql-box__button--primary {
+    border-color: transparent;
+    background: var(--ql-primary-strong);
+    color: var(--ql-on-primary);
+}
+
+#ql-inline-root .ql-box .ql-box__button--primary:hover:not(:disabled) {
+    background: var(--ql-primary-strong-hover);
+}
+
+#ql-inline-root .ql-box .ql-box__button--danger {
+    border-color: transparent;
+    background: var(--ql-danger);
+    color: var(--ql-on-danger);
+}
+
+#ql-inline-root .ql-box .ql-box__button:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+#ql-inline-root .ql-box .ql-box__cancel {
+    border-color: transparent;
+    color: var(--ql-text-muted);
+}
+
+#ql-inline-root .ql-box .ql-box__link {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ql-primary-strong);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* Composer. */
+#ql-inline-root .ql-box__compose {
+    margin: 0 0 24px;
+}
+
+#ql-inline-root .ql-box__composer {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ql-box-gap);
+}
+
+#ql-inline-root .ql-box__composer-body {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--ql-field-border);
+    border-radius: 12px;
+    background: var(--ql-field-bg);
+}
+
+#ql-inline-root .ql-box__composer--open .ql-box__composer-body {
+    border-color: var(--ql-primary-strong);
+    box-shadow: 0 0 0 3px var(--ql-focus-ring);
+}
+
+#ql-inline-root .ql-box .ql-box__field {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    max-height: 320px;
+    margin: 0;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 12px;
+    outline: 0;
+    background: transparent;
+    color: var(--ql-text-strong);
+    font: inherit;
+    line-height: 1.5;
+    resize: none;
+}
+
+#ql-inline-root .ql-box .ql-box__field::placeholder {
+    color: var(--ql-text-muted);
+    opacity: 1;
+}
+
+#ql-inline-root .ql-box .ql-box__field:focus-visible {
+    outline: none;
+}
+
+#ql-inline-root .ql-box__composer-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px 8px;
+    border-top: 1px solid var(--ql-hairline);
+}
+
+#ql-inline-root .ql-box__composer--open .ql-box__composer-bar {
+    display: flex;
+}
+
+#ql-inline-root .ql-box__tools,
+#ql-inline-root .ql-box__composer-buttons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+#ql-inline-root .ql-box__composer-buttons {
+    gap: 8px;
+}
+
+#ql-inline-root .ql-box .ql-box__tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ql-text-muted);
+}
+
+#ql-inline-root .ql-box .ql-box__tool .ql-box__icon {
+    width: 20px;
+    height: 20px;
+}
+
+#ql-inline-root .ql-box .ql-box__tool:hover {
+    background: var(--ql-surface-muted);
+    color: var(--ql-text-strong);
+}
+
+/* The emoji picker shows its buttons with `display: block` once it loads; the box's keeps its own layout. */
+#ql-inline-root .ql-box .ql-box__tool.emoji-button[style*="block"] {
+    display: inline-flex !important;
+}
+
+#ql-inline-root .ql-box .ql-box__mic-slot {
+    display: none;
+}
+
+#ql-inline-root .ql-box .ql-voice-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: var(--ql-text-muted);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+#ql-inline-root .ql-box .ql-voice-button.recording {
+    color: var(--ql-danger);
+}
+
+/*
+ * Recording in a composer of the box: the countdown and the dictation language sit in a strip under its buttons (the
+ * drawer floats them over its thread; the page has no drawer to float over).
+ */
+#ql-inline-root .ql-box__recording {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px 10px;
+}
+
+#ql-inline-root .ql-box .ql-box__recording .quelora_base-timer {
+    position: relative;
+    top: auto;
+    inset-inline: auto;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    transform: none;
+    z-index: auto;
+}
+
+#ql-inline-root .ql-box .ql-box__recording .quelora_base-timer__label {
+    font-size: 12px;
+    color: var(--ql-primary-text-color);
+}
+
+#ql-inline-root .ql-box .ql-box__recording .ql-timer-language-info {
+    position: static;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: start;
+    text-shadow: none;
+    color: var(--ql-text-muted);
+    z-index: auto;
+}
+
+#ql-inline-root .ql-box .ql-box__recording .ql-timer-language-info > :first-child {
+    color: var(--ql-primary-text-color);
+    font-weight: 600;
+}
+
+#ql-inline-root .ql-box__attachments:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 12px 10px;
+}
+
+#ql-inline-root .ql-box__attachment {
+    position: relative;
+    max-width: 100%;
+}
+
+#ql-inline-root .ql-box .ql-box__gif {
+    display: block;
+    max-width: 220px;
+    max-height: 160px;
+    border-radius: 8px;
+}
+
+#ql-inline-root .ql-box .ql-box__attachment-remove {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ql-surface-card);
+    color: var(--ql-text-strong);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+#ql-inline-root .ql-box__panels:not(:empty) {
+    padding: 0 8px 8px;
+}
+
+#ql-inline-root .ql-box__panels .mention-suggestions,
+#ql-inline-root .ql-box__panels .ql-gif-picker-panel {
+    position: static;
+    width: auto;
+    border: 1px solid var(--ql-hairline);
+    border-radius: 8px;
+    background: var(--ql-surface-card);
+}
+
+#ql-inline-root .ql-box__panels .mention-suggestions {
+    max-height: 280px;
+    overflow: auto;
+}
+
+/* The picker scrolls its own results. */
+#ql-inline-root .ql-box__panels .ql-gif-picker-panel {
+    max-height: 360px;
+}
+
+#ql-inline-root .ql-box .ql-box__error {
+    margin: 0;
+    padding: 0 14px 10px;
+    color: var(--ql-danger);
+    font-size: 13px;
+}
+
+/* Guest prompt and closed comments. */
+#ql-inline-root .ql-box__guest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--ql-hairline);
+    border-radius: 12px;
+}
+
+#ql-inline-root .ql-box .ql-box__guest-text,
+#ql-inline-root .ql-box .ql-box__closed {
+    margin: 0;
+    color: var(--ql-text-muted);
+}
+
+#ql-inline-root .ql-box__guest-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* The bounded list: it scrolls itself; the page never loads comments. */
+#ql-inline-root .ql-box__list {
+    position: relative;
+    max-height: var(--ql-box-max-height, 640px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: var(--ql-box-gutter);
+    border-top: 1px solid var(--ql-hairline);
+    border-bottom: 1px solid var(--ql-hairline);
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ql-text-muted) 45%, transparent) transparent;
+}
+
+#ql-inline-root .ql-box__list:focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+
+#ql-inline-root .ql-box__sentinel {
+    height: 1px;
+}
+
+#ql-inline-root .ql-box__status:not(:empty) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px 0;
+    color: var(--ql-text-muted);
+    font-size: 13px;
+}
+
+#ql-inline-root .ql-box__spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--ql-hairline);
+    border-top-color: var(--ql-primary-strong);
+    border-radius: 50%;
+    animation: ql-box-spin 0.8s linear infinite;
+}
+
+@keyframes ql-box-spin {
+    to { transform: rotate(360deg); }
+}
+
+#ql-inline-root .ql-box__anchored {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ql-hairline);
+    color: var(--ql-text-muted);
+    font-size: 13px;
+}
+
+#ql-inline-root .ql-box .ql-box__empty {
+    margin: 0;
+    padding: 24px 0;
+    color: var(--ql-text-muted);
+}
+
+#ql-inline-root .ql-box .ql-box__summary {
+    margin: 10px 0 0;
+    color: var(--ql-text-muted);
+    font-size: 13px;
+}
+
+/* Comments. */
+#ql-inline-root .ql-box .ql-box__comment {
+    display: flex;
+    gap: var(--ql-box-gap);
+    margin: 0;
+    padding: 18px 0 12px;
+    border-bottom: 1px solid var(--ql-hairline);
+    border-radius: 0;
+    scroll-margin-top: 8px;
+}
+
+/*
+ * The separators span the whole list, as in a classic comment list, instead of stopping at its end gutter: a comment
+ * of the list and the linked note reach into the gutter and keep their content out of it.
+ */
+#ql-inline-root .ql-box__list > .ql-box__anchored,
+#ql-inline-root .ql-box .ql-box__items > .ql-box__comment {
+    margin-inline-end: calc(-1 * var(--ql-box-gutter));
+    padding-inline-end: var(--ql-box-gutter);
+}
+
+#ql-inline-root .ql-box .ql-box__comment:focus {
+    outline: none;
+}
+
+#ql-inline-root .ql-box .ql-box__comment:focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+
+/* A comment reached by a link. */
+#ql-inline-root .ql-box .ql-box__comment--target {
+    background: var(--ql-selected-tint);
+    box-shadow: -8px 0 0 var(--ql-selected-tint), 8px 0 0 var(--ql-selected-tint);
+    transition: background-color 0.6s ease, box-shadow 0.6s ease;
+}
+
+#ql-inline-root .ql-box__main {
+    flex: 1;
+    min-width: 0;
+}
+
+#ql-inline-root .ql-box__meta {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-height: 32px;
+}
+
+#ql-inline-root .ql-box .ql-box__author {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ql-text-strong);
+    font-weight: 600;
+    text-align: start;
+}
+
+#ql-inline-root .ql-box .ql-box__author:hover {
+    text-decoration: underline;
+}
+
+#ql-inline-root .ql-box__badge {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--ql-selected-tint);
+    color: var(--ql-primary-strong);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+#ql-inline-root .ql-box__time {
+    color: var(--ql-text-muted);
+    font-size: 13px;
+}
+
+#ql-inline-root .ql-box__time::before {
+    content: "· ";
+}
+
+#ql-inline-root .ql-box .ql-box__menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ql-text-muted);
+}
+
+#ql-inline-root .ql-box .ql-box__menu-button .ql-box__icon {
+    width: 20px;
+    height: 20px;
+    stroke-width: 3;
+}
+
+#ql-inline-root .ql-box .ql-box__menu-button:hover,
+#ql-inline-root .ql-box .ql-box__menu-button[aria-expanded="true"] {
+    background: var(--ql-surface-muted);
+    color: var(--ql-text-strong);
+}
+
+#ql-inline-root .ql-box__menu {
+    position: absolute;
+    top: 34px;
+    inset-inline-end: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    padding: 6px 0;
+    border: 1px solid var(--ql-hairline);
+    border-radius: 10px;
+    background: var(--ql-surface-card);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+#ql-inline-root .ql-box .ql-box__menu-item {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 9px 16px;
+    border: 0;
+    background: transparent;
+    color: var(--ql-text-strong);
+    font-size: 14px;
+    text-align: start;
+}
+
+#ql-inline-root .ql-box .ql-box__menu-item:hover,
+#ql-inline-root .ql-box .ql-box__menu-item:focus-visible {
+    background: var(--ql-surface-muted);
+    outline-offset: -2px;
+}
+
+#ql-inline-root .ql-box .ql-box__menu-item--danger {
+    color: var(--ql-danger);
+}
+
+#ql-inline-root .ql-box .ql-box__reply-to {
+    margin: 0;
+    color: var(--ql-text-muted);
+    font-size: 13px;
+}
+
+#ql-inline-root .ql-box__reply-to-name {
+    color: var(--ql-primary-strong);
+    font-weight: 600;
+}
+
+/* The text: plain paragraphs, and what the parser makes of Markdown. */
+#ql-inline-root .ql-box__text {
+    margin: 2px 0 6px;
+    overflow-wrap: anywhere;
+    color: var(--ql-text-strong);
+}
+
+#ql-inline-root .ql-box .ql-box__text :is(p, ul, ol, blockquote, pre) {
+    margin: 0 0 8px;
+}
+
+/* Each paragraph takes its own direction (unicode-bidi is not inherited): a Hebrew comment on an English page, and the
+   reverse, as in the drawer. Names and times are isolated from each other. */
+#ql-inline-root .ql-box .ql-box__text,
+#ql-inline-root .ql-box .ql-box__text :is(p, li, blockquote, div, h1, h2, h3, h4, h5, h6),
+#ql-inline-root .ql-box .ql-box__field {
+    unicode-bidi: plaintext;
+}
+
+#ql-inline-root .ql-box :is(.ql-box__author, .ql-box__time, .ql-box__reply-to-name) {
+    unicode-bidi: isolate;
+}
+
+#ql-inline-root .ql-box .ql-box__text > :last-child {
+    margin-bottom: 0;
+}
+
+#ql-inline-root .ql-box .ql-box__plain {
+    white-space: pre-line;
+}
+
+#ql-inline-root .ql-box .ql-box__pending,
+#ql-inline-root .ql-box .ql-box__removed {
+    color: var(--ql-text-muted);
+    font-style: italic;
+}
+
+#ql-inline-root .ql-box .ql-box__text :is(ul, ol) {
+    padding-inline-start: 22px;
+}
+
+#ql-inline-root .ql-box .ql-box__text blockquote {
+    margin-inline: 0;
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid var(--ql-hairline);
+    color: var(--ql-text-muted);
+}
+
+#ql-inline-root .ql-box .ql-box__text a {
+    color: var(--ql-primary-strong);
+    text-decoration: underline;
+}
+
+#ql-inline-root .ql-box .ql-box__text img {
+    display: block;
+    max-width: min(100%, 320px);
+    height: auto;
+    border-radius: 8px;
+}
+
+#ql-inline-root .ql-box .ql-box__text img.emoji {
+    display: inline;
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: -0.2em;
+}
+
+#ql-inline-root .ql-box__audio:empty {
+    display: none;
+}
+
+#ql-inline-root .ql-box__audio {
+    margin: 4px 0 8px;
+}
+
+/* The quiet row of actions. */
+#ql-inline-root .ql-box__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: -8px;
+}
+
+#ql-inline-root .ql-box .ql-box__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    margin: 0;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ql-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+#ql-inline-root .ql-box .ql-box__action:hover {
+    background: var(--ql-surface-muted);
+    color: var(--ql-text-strong);
+}
+
+#ql-inline-root .ql-box .ql-box__like[aria-pressed="true"] {
+    color: var(--ql-primary-strong);
+}
+
+#ql-inline-root .ql-box .ql-box__like[aria-pressed="true"] .ql-box__icon {
+    fill: currentColor;
+}
+
+#ql-inline-root .ql-box .ql-box__toggle {
+    display: inline-flex;
+    margin: 2px 0 0;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--ql-primary-strong);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#ql-inline-root .ql-box .ql-box__confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 8px;
+}
+
+#ql-inline-root .ql-box__confirm-text {
+    margin-inline-end: 4px;
+    color: var(--ql-text-strong);
+    font-weight: 600;
+}
+
+#ql-inline-root .ql-box__reply-slot:not(:empty),
+#ql-inline-root .ql-box__edit {
+    margin: 8px 0 4px;
+}
+
+/* Replies: indented under their comment, joined by a thin line. */
+#ql-inline-root .ql-box__replies {
+    margin: 4px 0 6px;
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--ql-box-line);
+}
+
+#ql-inline-root .ql-box .ql-box__comment--reply {
+    padding: 10px 0;
+    border-bottom: 0;
+}
+
+/* From the third level on, replies stay at the same indent: "in reply to" tells whom each one answers. */
+#ql-inline-root .ql-box__replies .ql-box__replies .ql-box__replies {
+    margin-inline-start: calc(-1 * (var(--ql-box-reply-avatar) + var(--ql-box-gap) + 18px));
+}
+
+#ql-inline-root .ql-box .ql-box__replies-status {
+    margin: 0;
+    padding: 8px 0;
+    color: var(--ql-text-muted);
+    font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #ql-inline-root .ql-box__spinner {
+        animation: none;
+    }
+
+    #ql-inline-root .ql-box .ql-box__comment--target {
+        transition: none;
+    }
+
+    #ql-inline-root .ql-box__list {
+        scroll-behavior: auto;
+    }
+}
+
+/*
+ * 5. Live mode (inlineBox.live.js): a live chat in the box. The heading reads "Live" after a pulsing dot and the
+ * watchers take the order buttons' place; the status line, the list (oldest first, the newest at its end), who is
+ * typing, the reactions and the message field follow, in that order.
+ */
+#ql-inline-root .ql-box.ql-box--live {
+    display: flex;
+    flex-direction: column;
+}
+
+#ql-inline-root .ql-box--live .ql-box__header { order: 0; margin-block-end: 12px; }
+#ql-inline-root .ql-box--live .ql-box__live-status { order: 1; }
+#ql-inline-root .ql-box--live .ql-box__list { order: 2; }
+#ql-inline-root .ql-box--live .ql-box__live-typing { order: 3; }
+#ql-inline-root .ql-box--live .ql-box__live-reactions { order: 4; }
+#ql-inline-root .ql-box--live .ql-box__compose { order: 5; margin: 0; }
+#ql-inline-root .ql-box--live .ql-box__summary,
+#ql-inline-root .ql-box--live .ql-box__sort { display: none; }
+
+#ql-inline-root .ql-box--live .ql-box__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#ql-inline-root .ql-box .ql-box__live-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ql-live-color, #ef4444);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ql-live-color, #ef4444) 60%, transparent);
+    animation: ql-box-live-pulse 1.6s ease-out infinite;
+}
+
+@keyframes ql-box-live-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ql-live-color, #ef4444) 60%, transparent); }
+    70% { box-shadow: 0 0 0 8px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+#ql-inline-root .ql-box .ql-box__live-watchers {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ql-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#ql-inline-root .ql-box .ql-box__live-watchers[hidden] { display: none; }
+
+#ql-inline-root .ql-box .ql-box__live-status {
+    margin: 0 0 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--ql-surface-muted);
+    color: var(--ql-text-muted);
+    font-size: 13px;
+}
+
+#ql-inline-root .ql-box .ql-box__live-status[hidden] { display: none; }
+
+#ql-inline-root .ql-box .ql-box__live-status[data-kind="error"] {
+    color: var(--ql-live-color, #ef4444);
+}
+
+#ql-inline-root .ql-box--live .ql-box__list {
+    min-height: 240px;
+}
+
+#ql-inline-root .ql-box .ql-box__live-typing {
+    min-height: 20px;
+    margin: 6px 0 0;
+    color: var(--ql-text-muted);
+    font-size: 12px;
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#ql-inline-root .ql-box .ql-box__live-reactions {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 6px 0 10px;
+    padding: 6px 4px;
+    border-radius: 999px;
+    background: var(--ql-surface-muted);
+}
+
+#ql-inline-root .ql-box .ql-box__live-reaction {
+    flex: 1;
+    min-height: 36px;
+    margin: 0;
+    padding: 4px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 20px;
+    line-height: 1;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+#ql-inline-root .ql-box .ql-box__live-reaction:hover {
+    background: var(--ql-segment-selected);
+    transform: scale(1.12);
+}
+
+#ql-inline-root .ql-box .ql-box__live-reaction--sent {
+    animation: ql-box-live-sent 0.5s ease-out;
+}
+
+@keyframes ql-box-live-sent {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.45) translateY(-4px); }
+    100% { transform: scale(1); }
+}
+
+#ql-inline-root .ql-box .ql-box__live-compose {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 0;
+}
+
+#ql-inline-root .ql-box .ql-box__live-field {
+    flex: 1;
+    min-height: 42px;
+    max-height: 120px;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--ql-hairline);
+    border-radius: 21px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    resize: none;
+}
+
+#ql-inline-root .ql-box .ql-box__live-field:focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 1px;
+}
+
+#ql-inline-root .ql-box .ql-box__live-send {
+    flex: none;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #ql-inline-root .ql-box .ql-box__live-dot,
+    #ql-inline-root .ql-box .ql-box__live-reaction--sent { animation: none; }
+}

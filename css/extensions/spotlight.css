@@ -1,0 +1,164 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* The spotlight extension's stylesheet (extensions/spotlight.css), loaded by its chunk: a site's sponsored comments
+   and the image or video over the comments drawer. The class names avoid the words ad blockers match. Logical
+   properties only, so right-to-left languages mirror it. */
+
+/* 1. A sponsored comment, laid out like a comment (.ql-thread) without being one */
+:is(#ql-root, #ql-inline-root) .ql-spot-card {
+    position: relative;
+    flex-shrink: 0;
+    padding: var(--spacing-xxs);
+    margin-block: var(--spacing-xxs);
+    background-color: var(--ql-background-color);
+    border: 1px solid var(--ql-level-0-color);
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-spot-card[data-spot-destination] {
+    cursor: pointer;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-spot-card[data-spot-destination]:hover,
+:is(#ql-root, #ql-inline-root) .ql-spot-card[data-spot-destination]:focus-visible {
+    background-color: var(--ql-level-0-color);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-spot-card .ql-thread__header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-spot-card .ql-avatar,
+:is(#ql-root, #ql-inline-root) .ql-spot-card .ql-avatar__image {
+    cursor: inherit;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-spot-initial {
+    color: var(--ql-primary-text-color);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-spot-label {
+    color: var(--ql-gold-color);
+    font-weight: 600;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-spot-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-spot-media {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 240px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-block-start: var(--spacing-lg);
+}
+
+/* 2. The image or video over the comments drawer */
+#ql-root .ql-spot-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+#ql-root .ql-spot-overlay__content {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 450px;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+#ql-root .ql-spot-overlay[data-spot-destination] .ql-spot-overlay__content {
+    cursor: pointer;
+}
+
+#ql-root .ql-spot-overlay__media {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    background: #000;
+}
+
+#ql-root .ql-spot-overlay__label,
+#ql-root .ql-spot-overlay__timer {
+    position: absolute;
+    z-index: 1;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 4px;
+    font-weight: 500;
+    pointer-events: none;
+}
+
+#ql-root .ql-spot-overlay__label {
+    inset-block-end: var(--spacing-md);
+    inset-inline-start: var(--spacing-md);
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+}
+
+#ql-root .ql-spot-overlay__timer {
+    inset-block-start: var(--spacing-xxl);
+    inset-inline-start: var(--spacing-xxl);
+    padding: var(--spacing-xs) var(--spacing-xxl);
+    font-size: var(--font-size-sm);
+}
+
+#ql-root .ql-spot-overlay__close {
+    position: absolute;
+    inset-block-start: var(--spacing-xxl);
+    inset-inline-end: var(--spacing-xxl);
+    z-index: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 32px;
+    block-size: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: var(--icon-size-xxxl);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#ql-root .ql-spot-overlay__close:hover {
+    background: rgba(0, 0, 0, 0.8);
+    transform: scale(1.1);
+}
+
+#ql-root .ql-spot-overlay__close--on {
+    display: flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(#ql-root, #ql-inline-root) .ql-spot-card,
+    #ql-root .ql-spot-overlay__close {
+        transition: none;
+    }
+}

@@ -1,0 +1,1067 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* filepath: css/extensions/gamification.css */
+/*
+ * The gamification chunk's stylesheet, adapted from the Quelora Cloud widget's gamification
+ * stylesheet (relicensed MIT by its copyright holder). The chunk adds it to the page (extensions/gamification.css of the build), so nothing of it
+ * loads while gamification is off.
+ *
+ * Colors come from the widget's sheet tokens (README, Theming), so light and dark follow the widget's theme and a
+ * host's overrides; sides are logical properties, so right-to-left languages mirror. The tabs, the shop and the bag
+ * follow the cloud sheet's layout (two-column grid of item cards, category chips, a confirmation over the panel) with
+ * the widget's tokens, visible focus rings and no animation when the reader asks for less motion.
+ */
+
+#ql-root {
+    --ql-gamification-accent: #F5B400;
+    --ql-gamification-streak: #E8590C;
+    --ql-gamification-success: #2F9E44;
+    --ql-gamification-radius: var(--ql-radius-card, 12px);
+}
+
+#ql-theme-root[data-theme="light"] #ql-root,
+#ql-theme-root[data-theme="light"] {
+    --ql-gamification-accent: #B07D00;
+    --ql-gamification-streak: #C2410C;
+    --ql-gamification-success: #2B7A3B;
+}
+
+/* ---------------------------------------------------------------------------
+   Panel
+   --------------------------------------------------------------------------- */
+
+/*
+ * The cloud's side panel: fixed on the start side, 85 % of the screen up to 480 px, sliding in over a backdrop
+ * (mirrored right to left). Closed, it stays hidden after its slide; while a finger drags it, it follows without the
+ * transition. It starts below what the drawers keep clear at the top (a host's fixed header, the WordPress toolbar:
+ * `--ql-safe-top`, ui/drawer.js).
+ */
+#ql-root .ql-gamification-panel {
+    position: fixed;
+    top: var(--ql-safe-top, 0px);
+    bottom: 0;
+    left: 0;
+    z-index: 9050;
+    display: flex;
+    flex-direction: column;
+    width: 85vw;
+    max-width: 480px;
+    box-sizing: border-box;
+    background: var(--ql-surface-muted, var(--ql-background-color));
+    border-right: 1px solid var(--ql-hairline, var(--ql-border-color));
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.3);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s linear 0.3s;
+    will-change: transform;
+    overscroll-behavior: contain;
+}
+
+#ql-theme-root[dir="rtl"] #ql-root .ql-gamification-panel {
+    right: 0;
+    left: auto;
+    border-right: 0;
+    border-left: 1px solid var(--ql-hairline, var(--ql-border-color));
+    transform: translateX(100%);
+}
+
+#ql-root .ql-gamification-panel.active,
+#ql-theme-root[dir="rtl"] #ql-root .ql-gamification-panel.active {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s;
+}
+
+#ql-root .ql-gamification-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9049;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+    touch-action: none;
+}
+
+#ql-root .ql-gamification-backdrop.active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0s;
+}
+
+#ql-root .ql-gamification-panel--dragging,
+#ql-root .ql-gamification-backdrop--dragging {
+    visibility: visible;
+    transition: none;
+}
+
+#ql-root .ql-gamification-panel__header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 0;
+    padding-inline: 20px 8px;
+    background: var(--ql-secondary-color);
+    border-bottom: 1px solid var(--ql-hairline, var(--ql-border-color));
+    color: var(--ql-text-strong, var(--ql-text-color));
+}
+
+#ql-root .ql-gamification-panel__title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    text-align: start;
+}
+
+#ql-root .ql-gamification-panel__close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 22px;
+    color: var(--ql-text-muted, var(--ql-text-color));
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#ql-root .ql-gamification-panel__close:hover {
+    background: var(--ql-btn-secondary-bg, rgba(0, 0, 0, 0.04));
+    color: var(--ql-text-strong, var(--ql-text-color));
+}
+
+#ql-root .ql-gamification-panel__close:focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+
+#ql-root .ql-gamification-panel__content {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-bottom: var(--ql-safe-bottom, 0px);
+}
+
+#ql-root .ql-gamification {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 100%;
+    padding: 16px 16px 32px;
+    box-sizing: border-box;
+    color: var(--ql-text-strong, var(--ql-text-color));
+    font-family: var(--ql-font-family-system);
+    outline: none;
+}
+
+/* The panel takes the focus when it opens (tabindex -1, not a control): no ring around the whole panel. */
+#ql-root .ql-gamification:focus-visible {
+    outline: none;
+}
+
+#ql-root .ql-gamification__head:empty {
+    display: none;
+}
+
+#ql-root .ql-gamification__body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#ql-root .ql-gamification__card,
+#ql-root .ql-gamification__head {
+    padding: 14px;
+    background: var(--ql-surface-card, var(--ql-secondary-color));
+    border: 1px solid var(--ql-hairline, var(--ql-border-color));
+    border-radius: var(--ql-gamification-radius);
+}
+
+#ql-root .ql-gamification__section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    color: var(--ql-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+#ql-root .ql-gamification__section-title .ql-icons-outlined {
+    font-size: 18px;
+}
+
+#ql-root .ql-gamification__empty {
+    margin: 4px 0;
+    color: var(--ql-text-muted);
+    font-size: 13px;
+}
+
+#ql-root .ql-gamification__unavailable {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px 0;
+    text-align: center;
+}
+
+#ql-root .ql-gamification__unavailable .ql-icons-outlined {
+    font-size: 40px;
+}
+
+/* Summary: avatar, name, level badge, wallet, progress */
+
+#ql-root .ql-gamification__summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+#ql-root .ql-gamification__avatar-box {
+    position: relative;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+}
+
+#ql-root .ql-gamification__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background-color: var(--ql-btn-secondary-bg);
+    background-size: cover;
+    background-position: center;
+    border-radius: 50%;
+    color: var(--ql-text-muted);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+#ql-root .ql-gamification__avatar-frame,
+#ql-root .ql-gamification__lb-avatar-frame {
+    position: absolute;
+    inset: -15%;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    pointer-events: none;
+}
+
+#ql-root .ql-gamification__avatar--squared,
+#ql-root .ql-gamification__lb-avatar--squared {
+    border-radius: 10px;
+}
+
+#ql-root .ql-gamification__identity {
+    flex: 1;
+    min-width: 0;
+}
+
+#ql-root .ql-gamification__name {
+    overflow: hidden;
+    margin-bottom: 6px;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#ql-root .ql-gamification__level-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 3px 10px;
+    background: var(--ql-selected-tint);
+    border-radius: 999px;
+    color: var(--ql-text-strong);
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+#ql-root .ql-gamification__wallet {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border: 1px solid var(--ql-gamification-accent);
+    border-radius: 999px;
+    color: var(--ql-text-strong);
+    font-size: 15px;
+    font-weight: 800;
+    transition: transform 0.2s ease;
+}
+
+#ql-root .ql-gamification__wallet--changed {
+    transform: scale(1.08);
+}
+
+#ql-root .ql-gamification__progress {
+    margin-top: 14px;
+}
+
+#ql-root .ql-gamification__progress-track,
+#ql-root .ql-gamification__quest-bar {
+    overflow: hidden;
+    height: 8px;
+    background: var(--ql-btn-secondary-bg);
+    border-radius: 999px;
+}
+
+#ql-root .ql-gamification__progress-fill,
+#ql-root .ql-gamification__quest-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--ql-primary-strong);
+    border-radius: inherit;
+    transition: width 0.5s ease;
+}
+
+#ql-root .ql-gamification__progress-text {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    color: var(--ql-text-muted);
+    font-size: 12px;
+}
+
+/* Buttons */
+
+#ql-root .ql-gamification__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: var(--ql-radius-btn, 12px);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#ql-root .ql-gamification__btn--primary {
+    background: var(--ql-primary-strong);
+    color: var(--ql-on-primary);
+}
+
+#ql-root .ql-gamification__btn--primary:hover {
+    background: var(--ql-primary-strong-hover, var(--ql-primary-strong));
+}
+
+#ql-root .ql-gamification__btn:disabled {
+    background: var(--ql-btn-disabled-bg);
+    color: var(--ql-btn-disabled-text);
+    cursor: default;
+}
+
+#ql-root .ql-gamification__btn:focus-visible,
+#ql-root .ql-gamification__lb-row:focus-visible,
+#ql-root .ql-gamification-badges__open:focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+
+/* Streak */
+
+#ql-root .ql-gamification__streak {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-inline-start: 4px solid var(--ql-gamification-streak);
+}
+
+#ql-root .ql-gamification__streak-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#ql-root .ql-gamification__fire {
+    font-size: 20px;
+}
+
+#ql-root .ql-gamification__streak-days {
+    display: flex;
+    gap: 5px;
+}
+
+#ql-root .ql-gamification__day-dot {
+    width: 9px;
+    height: 9px;
+    background-color: var(--ql-btn-secondary-bg);
+    border: 1px solid var(--ql-hairline);
+    border-radius: 50%;
+}
+
+#ql-root .ql-gamification__day-dot--active {
+    background-color: var(--ql-gamification-streak);
+    border-color: var(--ql-gamification-streak);
+}
+
+#ql-root .ql-gamification__streak .ql-gamification__btn {
+    flex-basis: 100%;
+}
+
+/* Quests */
+
+#ql-root .ql-gamification__quests {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#ql-root .ql-gamification__quest {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ql-hairline);
+}
+
+#ql-root .ql-gamification__quest:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+#ql-root .ql-gamification__quest-icon {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+    box-sizing: border-box;
+    background: var(--ql-selected-tint);
+    border-radius: 10px;
+    color: var(--ql-primary-strong);
+    font-size: 20px;
+}
+
+#ql-root .ql-gamification__quest-info {
+    flex: 1;
+    min-width: 0;
+}
+
+#ql-root .ql-gamification__quest-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+#ql-root .ql-gamification__quest-reward {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 2px 0 6px;
+    color: var(--ql-gamification-success);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#ql-root .ql-gamification__quest-bar {
+    height: 5px;
+}
+
+#ql-root .ql-gamification__quest--completed .ql-gamification__quest-title {
+    color: var(--ql-text-muted);
+}
+
+#ql-root .ql-gamification__quest--completed .ql-gamification__quest-bar > span {
+    background: var(--ql-gamification-success);
+}
+
+#ql-root .ql-gamification__quest-count {
+    flex-shrink: 0;
+    color: var(--ql-text-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+#ql-root .ql-gamification__quest-done {
+    flex-shrink: 0;
+    color: var(--ql-gamification-success);
+}
+
+/* Leaderboard */
+
+#ql-root .ql-gamification__leaderboard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#ql-root .ql-gamification__lb-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    text-align: start;
+    cursor: pointer;
+}
+
+#ql-root .ql-gamification__lb-row:hover {
+    background: var(--ql-selected-tint);
+}
+
+#ql-root .ql-gamification__lb-item--me .ql-gamification__lb-row {
+    background: var(--ql-selected-tint);
+    border-color: var(--ql-gamification-accent);
+    font-weight: 700;
+}
+
+#ql-root .ql-gamification__lb-rank {
+    flex-shrink: 0;
+    width: 28px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    text-align: center;
+}
+
+#ql-root .ql-gamification__lb-avatar-box {
+    position: relative;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+}
+
+#ql-root .ql-gamification__lb-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background-color: var(--ql-btn-secondary-bg);
+    background-size: cover;
+    background-position: center;
+    border-radius: 50%;
+    color: var(--ql-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#ql-root .ql-gamification__lb-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#ql-root .ql-gamification__lb-points {
+    flex-shrink: 0;
+    color: var(--ql-text-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+#ql-root .ql-gamification__lb-divider {
+    color: var(--ql-text-muted);
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-align: center;
+}
+
+/* Points */
+
+#ql-root .ql-gamification__stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+#ql-root .ql-gamification__stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+    background: var(--ql-surface-card, var(--ql-secondary-color));
+    border: 1px solid var(--ql-hairline);
+    border-radius: var(--ql-gamification-radius);
+}
+
+#ql-root .ql-gamification__stat-value {
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+}
+
+#ql-root .ql-gamification__stat-label {
+    color: var(--ql-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Loader */
+
+#ql-root .ql-gamification__loader {
+    width: 28px;
+    height: 28px;
+    margin: 24px auto;
+    border: 3px solid var(--ql-btn-secondary-bg);
+    border-top-color: var(--ql-primary-strong);
+    border-radius: 50%;
+    animation: ql-gamification-spin 0.9s linear infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Tabs: Status, Shop, Bag
+   --------------------------------------------------------------------------- */
+
+#ql-root .ql-gamification__nav:empty {
+    display: none;
+}
+
+#ql-root .ql-gamification__tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--ql-surface-card, var(--ql-secondary-color));
+    border: 1px solid var(--ql-hairline, var(--ql-border-color));
+    border-radius: var(--ql-gamification-radius);
+}
+
+#ql-root .ql-gamification__tab {
+    flex: 1;
+    min-height: 36px;
+    padding: 6px 8px;
+    background: transparent;
+    border: none;
+    border-radius: calc(var(--ql-gamification-radius) - 4px);
+    color: var(--ql-text-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#ql-root .ql-gamification__tab:hover {
+    color: var(--ql-text-strong);
+}
+
+#ql-root .ql-gamification__tab--active {
+    background: var(--ql-selected-tint);
+    color: var(--ql-text-strong);
+    font-weight: 800;
+    box-shadow: inset 0 -2px 0 var(--ql-primary-strong);
+}
+
+/* Category chips */
+
+#ql-root .ql-gamification__chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    /* The row still scrolls (touch, trackpad, focus); only its scrollbar is hidden. */
+    scrollbar-width: none;
+}
+
+#ql-root .ql-gamification__chips::-webkit-scrollbar {
+    display: none;
+}
+
+#ql-root .ql-gamification__chip {
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 4px 14px;
+    background: var(--ql-surface-card, var(--ql-secondary-color));
+    border: 1px solid var(--ql-hairline, var(--ql-border-color));
+    border-radius: 999px;
+    color: var(--ql-text-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#ql-root .ql-gamification__chip--active {
+    background: var(--ql-primary-strong);
+    border-color: var(--ql-primary-strong);
+    color: var(--ql-on-primary);
+}
+
+/* Item cards (shop and bag) */
+
+#ql-root .ql-gamification__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#ql-root .ql-gamification__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 12px 12px;
+    background: var(--ql-surface-card, var(--ql-secondary-color));
+    border: 1px solid var(--ql-hairline, var(--ql-border-color));
+    border-radius: var(--ql-gamification-radius);
+    text-align: center;
+}
+
+#ql-root .ql-gamification__item--equipped {
+    border-color: var(--ql-gamification-accent);
+    box-shadow: inset 0 0 0 1px var(--ql-gamification-accent);
+}
+
+#ql-root .ql-gamification__item-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    background: var(--ql-btn-secondary-bg);
+    border-radius: 50%;
+}
+
+#ql-root .ql-gamification__item-media--squared {
+    border-radius: 10px;
+}
+
+#ql-root .ql-gamification__item-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#ql-root .ql-gamification__item-icon {
+    font-size: 32px;
+    line-height: 1;
+}
+
+#ql-root .ql-gamification__item-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+#ql-root .ql-gamification__item-desc {
+    margin: 0;
+    color: var(--ql-text-muted);
+    font-size: 12px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+#ql-root .ql-gamification__item-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#ql-root .ql-gamification__item-type {
+    padding: 2px 8px;
+    background: var(--ql-btn-secondary-bg);
+    border-radius: 6px;
+    color: var(--ql-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+#ql-root .ql-gamification__swatch {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--ql-hairline, var(--ql-border-color));
+    border-radius: 50%;
+}
+
+#ql-root .ql-gamification__item-price {
+    margin-top: auto;
+    color: var(--ql-text-strong);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+}
+
+#ql-root .ql-gamification__item .ql-gamification__btn {
+    width: 100%;
+}
+
+#ql-root .ql-gamification__item-note {
+    color: var(--ql-text-muted);
+    font-size: 11px;
+}
+
+#ql-root .ql-gamification__item-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ql-gamification-success);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#ql-root .ql-gamification__item-state .ql-icons-outlined {
+    font-size: 16px;
+}
+
+#ql-root .ql-gamification__item--owned .ql-gamification__item-state--owned {
+    min-height: 36px;
+}
+
+#ql-root .ql-gamification__qty {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    padding: 2px 6px;
+    background: var(--ql-btn-secondary-bg);
+    border-radius: 6px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+}
+
+#ql-root .ql-gamification__preview {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-end: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: var(--ql-surface, var(--ql-background-color));
+    border: 1px solid var(--ql-hairline, var(--ql-border-color));
+    border-radius: 8px;
+    color: var(--ql-text-muted);
+    cursor: pointer;
+}
+
+#ql-root .ql-gamification__preview .ql-icons-outlined {
+    font-size: 18px;
+}
+
+#ql-root .ql-gamification__preview[aria-pressed="true"] {
+    background: var(--ql-primary-strong);
+    border-color: var(--ql-primary-strong);
+    color: var(--ql-on-primary);
+}
+
+#ql-root .ql-gamification__btn--secondary {
+    background: var(--ql-btn-secondary-bg);
+    color: var(--ql-text-strong);
+}
+
+#ql-root .ql-gamification__tab:focus-visible,
+#ql-root .ql-gamification__chip:focus-visible,
+#ql-root .ql-gamification__preview:focus-visible {
+    outline: 2px solid var(--ql-focus-color);
+    outline-offset: 2px;
+}
+
+/* Purchase confirmation, over the panel */
+
+#ql-root .ql-gamification__confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+#ql-root .ql-gamification__confirm[hidden] {
+    display: none;
+}
+
+#ql-root .ql-gamification__confirm-card {
+    width: min(100%, 360px);
+    padding: 20px;
+    box-sizing: border-box;
+    background: var(--ql-surface-card, var(--ql-secondary-color));
+    border: 1px solid var(--ql-hairline, var(--ql-border-color));
+    border-radius: 16px;
+    color: var(--ql-text-strong, var(--ql-text-color));
+    outline: none;
+}
+
+#ql-root .ql-gamification__confirm-title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+#ql-root .ql-gamification__confirm-text {
+    margin: 0 0 18px;
+    color: var(--ql-text-muted);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+#ql-root .ql-gamification__confirm-actions {
+    display: flex;
+    gap: 10px;
+}
+
+#ql-root .ql-gamification__confirm-actions .ql-gamification__btn {
+    flex: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   Profile badges (under a profile's header)
+   --------------------------------------------------------------------------- */
+
+#ql-root .ql-gamification-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--ql-surface, var(--ql-background-color));
+    border-bottom: 1px solid var(--ql-hairline);
+}
+
+#ql-root .ql-gamification-badges[hidden] {
+    display: none;
+}
+
+#ql-root .ql-gamification-badges__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: var(--ql-selected-tint);
+    border-radius: 999px;
+    color: var(--ql-text-strong);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#ql-root .ql-gamification-badges__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+    padding: 6px 12px;
+    background: var(--ql-primary-strong);
+    border: none;
+    border-radius: 999px;
+    color: var(--ql-on-primary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#ql-root .ql-gamification-badges__open .ql-icons-outlined {
+    font-size: 16px;
+}
+
+/* ---------------------------------------------------------------------------
+   Confetti after a claim (not drawn when the reader prefers less motion)
+   --------------------------------------------------------------------------- */
+
+#ql-root .ql-gamification-confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#ql-root .ql-gamification-confetti span {
+    position: absolute;
+    top: -16px;
+    width: 9px;
+    height: 14px;
+    background: var(--ql-primary-strong);
+    animation: ql-gamification-fall 3.2s ease-in forwards;
+}
+
+#ql-root .ql-gamification-confetti span:nth-child(4n+1) { left: 6%; background: #F5B400; animation-duration: 2.6s; }
+#ql-root .ql-gamification-confetti span:nth-child(4n+2) { left: 31%; background: #E8590C; animation-duration: 3.1s; }
+#ql-root .ql-gamification-confetti span:nth-child(4n+3) { left: 57%; background: #2F9E44; animation-duration: 2.8s; }
+#ql-root .ql-gamification-confetti span:nth-child(4n)   { left: 82%; animation-duration: 3.3s; }
+#ql-root .ql-gamification-confetti span:nth-child(3n)   { margin-left: 7%; border-radius: 50%; width: 8px; height: 8px; animation-delay: 0.2s; }
+#ql-root .ql-gamification-confetti span:nth-child(5n)   { margin-left: 13%; animation-delay: 0.45s; }
+#ql-root .ql-gamification-confetti span:nth-child(7n)   { margin-left: -9%; animation-delay: 0.7s; }
+
+@keyframes ql-gamification-fall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(600deg); opacity: 0; }
+}
+
+@keyframes ql-gamification-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #ql-root .ql-gamification-panel,
+    #ql-root .ql-gamification-panel.active,
+    #ql-root .ql-gamification-backdrop,
+    #ql-root .ql-gamification-backdrop.active { transition: none; }
+    #ql-root .ql-gamification__loader { animation-duration: 3s; }
+    #ql-root .ql-gamification__progress-fill,
+    #ql-root .ql-gamification__quest-bar > span,
+    #ql-root .ql-gamification__wallet { transition: none; }
+}
+
+/* Forced colors: the selected tab, the pressed chip and preview, and the equipped card keep a visible mark. */
+@media (forced-colors: active) {
+    #ql-root .ql-gamification__tab--active,
+    #ql-root .ql-gamification__chip--active,
+    #ql-root .ql-gamification__preview[aria-pressed="true"],
+    #ql-root .ql-gamification__item--equipped {
+        outline: 2px solid CanvasText;
+    }
+}

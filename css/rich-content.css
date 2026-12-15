@@ -1,0 +1,330 @@
+/*
+ * Quelora — quelora-comments-widget
+ * Copyright (C) 2026 Germán Zelaya — https://quelora.org
+ * SPDX-License-Identifier: MIT
+ *
+ * This file is part of Quelora. See the LICENSE file for terms.
+ */
+
+/* filepath: css/rich-content.css */
+/*
+ * Embeds and code highlighting in comments (W23).
+ *
+ * The placeholder of an embed is a box with the provider's name, the link (cut with an ellipsis), the button and,
+ * below, the notice; the player replaces the notice and the button after a click. Sides are logical properties, so
+ * the box mirrors on right-to-left pages while the link stays left-to-right (the parser writes dir="ltr").
+ *
+ * Code blocks are always left-to-right and scroll horizontally. The token colors are variables on #ql-root (the
+ * widget's default, dark) with light values under the light theme, as css/extensions/gamification.css does; each has
+ * a contrast of at least 4.5:1 on the block's background (WCAG AA). Comments are also italic, so they do not depend
+ * on color alone. The font is the system's monospace stack: nothing is loaded.
+ */
+
+:is(#ql-root, #ql-inline-root) {
+    --ql-code-bg: #161b22;
+    --ql-code-fg: #e6edf3;
+    --ql-code-kw: #ff7b72;
+    --ql-code-str: #a5d6ff;
+    --ql-code-com: #8b949e;
+    --ql-code-num: #79c0ff;
+    --ql-code-lit: #79c0ff;
+    --ql-code-attr: #79c0ff;
+    --ql-code-meta: #d2a8ff;
+    --ql-code-tag: #7ee787;
+    --ql-code-key: #7ee787;
+    --ql-code-add: #7ee787;
+    --ql-code-var: #ffa657;
+    --ql-code-del: #ffa198;
+    --ql-code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+#ql-theme-root[data-theme="light"] #ql-root,
+:is(#ql-theme-root, #ql-inline-root)[data-theme="light"] {
+    --ql-code-bg: #f6f8fa;
+    --ql-code-fg: #1f2328;
+    --ql-code-kw: #cf222e;
+    --ql-code-str: #0a3069;
+    --ql-code-com: #59636e;
+    --ql-code-num: #0550ae;
+    --ql-code-lit: #0550ae;
+    --ql-code-attr: #0550ae;
+    --ql-code-meta: #8250df;
+    --ql-code-tag: #116329;
+    --ql-code-key: #116329;
+    --ql-code-add: #116329;
+    --ql-code-var: #953800;
+    --ql-code-del: #82071e;
+}
+
+/* ---------------------------------------------------------------------------
+   Embed placeholder and player
+   --------------------------------------------------------------------------- */
+
+:is(#ql-root, #ql-inline-root) .ql-embed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    box-sizing: border-box;
+    max-width: 560px;
+    margin-block: 8px;
+    padding-block: 10px;
+    padding-inline: 12px;
+    background: var(--ql-surface-card, var(--ql-light-background-color));
+    border: 1px solid var(--ql-border-color);
+    border-radius: var(--ql-radius-card, 12px);
+    color: var(--ql-primary-text-color);
+    line-height: 1.4;
+    unicode-bidi: isolate;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-embed__head {
+    display: flex;
+    flex: 1 1 14em;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-embed__provider {
+    flex: none;
+    font-weight: 600;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-embed__link {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ql-primary-color);
+    font-size: var(--font-size-sm, 13px);
+    unicode-bidi: isolate;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-embed__load {
+    flex: none;
+    order: 2;
+    min-height: 36px;
+    padding-block: 6px;
+    padding-inline: 14px;
+    border: 0;
+    border-radius: var(--ql-radius-btn, 12px);
+    background: var(--ql-primary-strong, var(--ql-primary-color));
+    color: var(--ql-on-primary, #fff);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-embed__load:hover {
+    background: var(--ql-primary-strong-hover, var(--ql-primary-color));
+}
+
+:is(#ql-root, #ql-inline-root) .ql-embed__load:focus-visible,
+:is(#ql-root, #ql-inline-root) .ql-embed__frame:focus-visible,
+:is(#ql-root, #ql-inline-root) .ql-code:focus-visible {
+    outline: 2px solid var(--ql-focus-color, var(--ql-primary-color));
+    outline-offset: 2px;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-embed__notice {
+    flex: 1 1 100%;
+    order: 3;
+    color: var(--ql-text-muted, var(--ql-light-gray-color));
+    font-size: var(--font-size-xs, 12px);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-embed__frame {
+    display: block;
+    flex: 1 1 100%;
+    order: 2;
+    box-sizing: border-box;
+    width: 100%;
+    border: 0;
+    border-radius: 8px;
+    background: var(--ql-code-bg);
+}
+
+/* Videos scale with the comment; audio players (strip) keep the height the parser writes (152 to 450 pixels). */
+:is(#ql-root, #ql-inline-root) .ql-embed[data-embed-shape="landscape"] .ql-embed__frame {
+    max-width: 560px;
+    height: auto;
+    aspect-ratio: 16 / 9;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-embed[data-embed-shape="portrait"] .ql-embed__frame {
+    max-width: 325px;
+    height: auto;
+    aspect-ratio: 9 / 16;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-embed.is-loaded[data-embed-shape="portrait"] {
+    max-width: calc(325px + 26px);
+}
+
+/* ---------------------------------------------------------------------------
+   Code blocks
+   --------------------------------------------------------------------------- */
+
+/* Always left to right, also inside a right-to-left comment (overrides the paragraph rule of community.css). */
+:is(#ql-root, #ql-inline-root) .ql-code {
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: isolate;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin-block: 8px;
+    padding-block: 10px;
+    padding-inline: 12px;
+    overflow-x: auto;
+    white-space: pre;
+    background: var(--ql-code-bg);
+    color: var(--ql-code-fg);
+    border-radius: 8px;
+    font-family: var(--ql-code-font);
+    font-size: 13px;
+    line-height: 1.5;
+    tab-size: 4;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-code code {
+    display: block;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    white-space: inherit;
+}
+
+/* Profile lists: three lines. */
+:is(#ql-root, #ql-inline-root) .ql-code--preview {
+    max-height: calc(3 * 1.5em + 20px);
+    overflow: hidden;
+}
+
+/* Inline code does not reorder the right-to-left text around it. */
+:is(#ql-root, #ql-inline-root) :not(pre) > code {
+    unicode-bidi: isolate;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-kw { color: var(--ql-code-kw); }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-lit { color: var(--ql-code-lit); }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-str { color: var(--ql-code-str); }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-com { color: var(--ql-code-com); font-style: italic; }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-num { color: var(--ql-code-num); }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-meta { color: var(--ql-code-meta); }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-var { color: var(--ql-code-var); }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-key { color: var(--ql-code-key); }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-tag { color: var(--ql-code-tag); }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-attr { color: var(--ql-code-attr); }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-add { color: var(--ql-code-add); }
+:is(#ql-root, #ql-inline-root) .ql-code .qlc-del { color: var(--ql-code-del); }
+
+@media (prefers-reduced-motion: reduce) {
+    :is(#ql-root, #ql-inline-root) .ql-embed__load {
+        transition: none;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Parser fidelity (W25): links with their own text,
+   lists, tables, task lists, callouts and footnotes. Logical sides only, so
+   every block mirrors on right-to-left pages.
+   --------------------------------------------------------------------------- */
+
+/* Links show their own text (no "🔗 Open Link" label), so they look like links; long URLs wrap. */
+:is(#ql-root, #ql-inline-root) a.ql-link-text {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+}
+
+:is(#ql-root, #ql-inline-root) :is(.ql-body-container, .ql-markdown-body) :is(ul, ol) {
+    margin-block: 4px;
+    margin-inline: 0;
+    padding-inline-start: 1.5em;
+}
+
+:is(#ql-root, #ql-inline-root) :is(.ql-body-container, .ql-markdown-body) li > :is(ul, ol) {
+    margin-block: 2px;
+}
+
+:is(#ql-root, #ql-inline-root) :is(.ql-body-container, .ql-markdown-body) li:has(> input[type="checkbox"], > p:first-child > input[type="checkbox"]:first-child) {
+    list-style: none;
+}
+
+:is(#ql-root, #ql-inline-root) :is(.ql-body-container, .ql-markdown-body) :is(li > input, li > p:first-child > input:first-child)[type="checkbox"] {
+    margin-block: 0;
+    margin-inline: -1.3em 0.4em;
+    vertical-align: middle;
+    accent-color: var(--ql-primary-color);
+}
+
+/* A wide table scrolls inside its wrapper; the table keeps the page's direction. */
+:is(#ql-root, #ql-inline-root) .ql-table {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-block: 6px;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-table table {
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-table :is(th, td) {
+    border: 1px solid var(--ql-border-color);
+    padding: 4px 8px;
+    text-align: start;
+    vertical-align: top;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-table th {
+    background-color: var(--ql-light-background-color);
+    font-weight: 600;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-table .ql-align-left { text-align: left; }
+:is(#ql-root, #ql-inline-root) .ql-table .ql-align-center { text-align: center; }
+:is(#ql-root, #ql-inline-root) .ql-table .ql-align-right { text-align: right; }
+
+/* Callouts: a quote with a colored side and a title the widget writes (its kind, translated). */
+:is(#ql-root, #ql-inline-root) blockquote.ql-quote.ql-callout {
+    --ql-callout-color: #1f6feb;
+    border-inline-start-color: var(--ql-callout-color);
+}
+
+:is(#ql-root, #ql-inline-root) blockquote.ql-callout[data-callout="tip"] { --ql-callout-color: #238636; }
+:is(#ql-root, #ql-inline-root) blockquote.ql-callout[data-callout="important"] { --ql-callout-color: #8957e5; }
+:is(#ql-root, #ql-inline-root) blockquote.ql-callout[data-callout="warning"] { --ql-callout-color: #9a6700; }
+:is(#ql-root, #ql-inline-root) blockquote.ql-callout[data-callout="caution"] { --ql-callout-color: #da3633; }
+
+:is(#ql-root, #ql-inline-root) .ql-callout__title {
+    margin: 0 0 2px;
+    font-weight: 600;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-callout__title:empty {
+    display: none;
+}
+
+/* Footnotes: a raised label, no links or ids. */
+:is(#ql-root, #ql-inline-root) .ql-footnote-ref,
+:is(#ql-root, #ql-inline-root) .ql-footnote__label {
+    font-size: 0.75em;
+    line-height: 0;
+}
+
+:is(#ql-root, #ql-inline-root) .ql-footnote {
+    display: flex;
+    gap: 4px;
+    margin-block-start: 6px;
+    font-size: var(--font-size-sm);
+    color: var(--ql-light-gray-color);
+}
+
+:is(#ql-root, #ql-inline-root) .ql-footnote > p {
+    margin: 0;
+}
