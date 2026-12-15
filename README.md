@@ -364,9 +364,9 @@ URLs are kept, and CSS `url()` values are encoded.
 
 ## Build
 
-Requires Node.js 20 or later (22 in CI) and npm. One Rollup configuration (`js/rollup.community.config.js`) makes
-two builds, the main app and the Web Worker, minified, with the debug code removed; `scripts/build-community-css.mjs`
-writes one stylesheet.
+Requires Node.js 20 or later (the current LTS in CI) and npm. One Rollup configuration
+(`js/rollup.community.config.js`) makes two builds, the main app and the Web Worker, minified, with the debug code
+removed; `scripts/build-community-css.mjs` writes one stylesheet.
 
 ```bash
 npm ci
