@@ -70,6 +70,69 @@ function _threadAnchor( root, entityId ) {
     return Anchor.generateLink( { type: 'comment', ids: { entity: entityId, commentId: id } } );
 }
 
+/** The anchor a drawer had when another drawer covered it, and the order it was covered in. */
+const COVERED_ANCHOR = 'data-ql-return-anchor';
+const COVERED_ORDER = 'data-ql-covered-order';
+let coveredCount = 0;
+
+/**
+ * The anchor of what a drawer shows: its thread, down to the comment in view, or the member profile it shows.
+ *
+ * @param {Element} drawerEl
+ * @returns {string|null} The anchor, with its leading `#`, or null when the drawer shows neither.
+ */
+function _drawerAnchor( drawerEl ) {
+    // Comments drawer: the threads container carries data-threads-entity.
+    const threadsEl = drawerEl.querySelector( '[data-threads-entity]' );
+    const entityId = threadsEl?.getAttribute( 'data-threads-entity' );
+    if ( entityId ) return _threadAnchor( threadsEl, entityId );
+
+    // Profile / member-profile drawer: the rendered profile card carries data-member-id.
+    const memberId = drawerEl.querySelector( '[data-member-id]' )?.getAttribute( 'data-member-id' );
+    if ( memberId ) return Anchor.generateLink( { type: 'follower', ids: { follow: memberId } } );
+    return null;
+}
+
+/**
+ * Notes what a drawer shows as another drawer covers it (the settings drawer, with the login button, opened over the
+ * comments): measured now, while the drawer is still on screen, so the login returns to the comment the reader was
+ * looking at. Called by the drawer itself (`Drawer.hide`, stacked or switched).
+ *
+ * @param {Element} drawerEl
+ * @returns {void}
+ */
+export function rememberCoveredDrawer( drawerEl ) {
+    const anchor = drawerEl?.querySelector ? _drawerAnchor( drawerEl ) : null;
+    if ( !anchor ) {
+        forgetCoveredDrawer( drawerEl );
+        return;
+    }
+    drawerEl.setAttribute( COVERED_ANCHOR, anchor );
+    drawerEl.setAttribute( COVERED_ORDER, String( ++coveredCount ) );
+}
+
+/**
+ * Forgets what a drawer showed when it was covered: it is shown again, or closed.
+ *
+ * @param {Element} drawerEl
+ * @returns {void}
+ */
+export function forgetCoveredDrawer( drawerEl ) {
+    drawerEl?.removeAttribute?.( COVERED_ANCHOR );
+    drawerEl?.removeAttribute?.( COVERED_ORDER );
+}
+
+/**
+ * The anchor of the drawer the open drawer covers last (the one the reader came from), if any.
+ *
+ * @returns {string|null}
+ */
+function _coveredAnchor() {
+    const covered = Array.from( document.querySelectorAll( `[${ COVERED_ANCHOR }]` ) )
+        .sort( ( a, b ) => Number( b.getAttribute( COVERED_ORDER ) ) - Number( a.getAttribute( COVERED_ORDER ) ) );
+    return covered[ 0 ]?.getAttribute( COVERED_ANCHOR ) || null;
+}
+
 /**
  * Resolves the most contextually precise redirect URL for the current widget state.
  *
@@ -88,7 +151,9 @@ function _threadAnchor( root, entityId ) {
  *    `#QUELORA-U-{memberId}` anchor so the widget reopens that profile.
  *    Without an open drawer, the thread shown in the page (`#ql-inline-root`,
  *    `thread.inlineDesktop`) gives the `#QUELORA-E-{entityId}` anchor, so the
- *    page scrolls back to it.
+ *    page scrolls back to it. An open drawer that shows neither (the settings
+ *    drawer, with the login button) gives the anchor of the drawer it covers,
+ *    noted when it covered it ({@link rememberCoveredDrawer}).
  * 4. **Existing QUELORA hash** — when the page URL already carries a
  *    `#QUELORA-*` anchor from a previous navigation, it is preserved as-is.
  * 5. **Raw fallback** — `window.location.href` (original behaviour).
@@ -116,23 +181,15 @@ export function resolveReturnUrl( context = null ) {
     // ── Priority 2 & 3: inspect the currently open drawer ─────────────────
     const activeDrawerEl = document.querySelector( '.drawer.active' );
     if ( activeDrawerEl ) {
-
-        // Comments drawer: the threads container carries data-threads-entity.
-        const threadsEl = activeDrawerEl.querySelector( '[data-threads-entity]' );
-        if ( threadsEl ) {
-            const entityId = threadsEl.getAttribute( 'data-threads-entity' );
-            if ( entityId ) {
-                return baseUrl + _threadAnchor( threadsEl, entityId );
-            }
+        const anchor = _drawerAnchor( activeDrawerEl );
+        if ( anchor ) {
+            return baseUrl + anchor;
         }
-
-        // Profile / member-profile drawer: the rendered profile card carries data-member-id.
-        const memberEl = activeDrawerEl.querySelector( '[data-member-id]' );
-        if ( memberEl ) {
-            const memberId = memberEl.getAttribute( 'data-member-id' );
-            if ( memberId ) {
-                return baseUrl + Anchor.generateLink( { type: 'follower', ids: { follow: memberId } } );
-            }
+        // A drawer opened over the comments or a profile (the settings drawer, which holds the login button): what
+        // the reader came from, as it was when this drawer covered it.
+        const covered = _coveredAnchor();
+        if ( covered ) {
+            return baseUrl + covered;
         }
     }
 

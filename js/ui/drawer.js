@@ -35,6 +35,7 @@ import StorageModule from '../core/storage.js';
 import queloraRootElement from '../core/scaffold.js';
 import { eventBus } from '../core/event.js';
 import { scheduleAfterRender, DESKTOP_BREAKPOINT } from './drawer.helpers.js';
+import { rememberCoveredDrawer, forgetCoveredDrawer } from '../core/returnUrl.js';
 
 /**
  * Configuration constants for Drawer behavior and styling.
@@ -1456,6 +1457,7 @@ class Drawer {
         }
 
         Drawer.activeDrawer = this;
+        forgetCoveredDrawer(this.element);
         Drawer.setupHistoryHandling();
         // Keep what the host stored in the entry: WordPress's Interactivity API reloads the page on a pop to an
         // entry whose state lacks its `wpInteractivityId`.
@@ -1513,6 +1515,12 @@ class Drawer {
      */
     hide(reason = CONSTANTS.STATE.CLOSED) {
         this._hideReason = reason;
+        // Covered by another drawer: note what it shows while it is still on screen, for an external login's return.
+        if (reason === CONSTANTS.STATE.STACKED || reason === CONSTANTS.STATE.SWITCHED) {
+            rememberCoveredDrawer(this.element);
+        } else {
+            forgetCoveredDrawer(this.element);
+        }
         this.element.classList.remove(CONSTANTS.CLASSES.ACTIVE, CONSTANTS.CLASSES.SHADOW);
         this.element.classList.add(CONSTANTS.CLASSES.NO_SHADOW);
 
@@ -1532,6 +1540,7 @@ class Drawer {
      * Restores a hidden drawer to its visible state.
      */
     show() {
+        forgetCoveredDrawer(this.element);
         this.element.style.visibility = 'visible';
         this.element.style.pointerEvents = 'auto';
 
@@ -1574,6 +1583,7 @@ class Drawer {
         this.temporaryBackDrawer = null;
 
         this._hideReason = CONSTANTS.STATE.CLOSED;
+        forgetCoveredDrawer(this.element);
         this.element.classList.remove(CONSTANTS.CLASSES.ACTIVE, CONSTANTS.CLASSES.SHADOW);
         this.element.classList.add(CONSTANTS.CLASSES.NO_SHADOW);
 
