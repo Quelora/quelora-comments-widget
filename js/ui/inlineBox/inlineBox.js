@@ -33,6 +33,7 @@
 import ConfModule from '../../core/conf.js';
 import CoreModule from '../../core/core.js';
 import GuardModule from '../../core/guard.js';
+import { resolveReturnUrl } from '../../core/returnUrl.js';
 import UtilsModule from '../../core/utils.js';
 import I18n from '../../core/i18n.js';
 import handleLog from '../../core/logs.js';
@@ -41,7 +42,6 @@ import { eventBus } from '../../core/event.js';
 import { sanitizeParserHtml } from '../../core/parserHtml.js';
 import { richContentFlags, decorateEmbeds, decorateCallouts } from '../../core/richContent.js';
 import { isTenantSuspended, tenantSuspendedText, markTenantReadOnly, commentsClosed } from '../../core/tenantState.js';
-import AnchorModule from '../anchor.js';
 import ToastModule from '../toast.js';
 import UiModule from '../ui.js';
 import { focusFromCode } from '../dialog.helpers.js';
@@ -145,7 +145,7 @@ const _sessionAuthor = () => ProfileModule.getCurrentProfile()?.author || null;
 
 const _entityAnchor = () => ({ anchor: { type: 'entity', ids: { entity: _state.entity } } });
 
-const _returnUrl = () => `${window.location.href.split('#')[0]}${AnchorModule.generateLink({ type: 'entity', ids: { entity: _state.entity } })}`;
+const _returnUrl = () => resolveReturnUrl(_entityAnchor());
 
 const _escape = (value) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(value) : String(value).replace(/[^a-zA-Z0-9_-]/g, ''));
 
