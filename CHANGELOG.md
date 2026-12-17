@@ -17,6 +17,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- When the site manages the session (e.g. WordPress login), the login, sign-up and "needs a session" redirects
+  send the reader back to the comment they were looking at in the open thread (or the last one loaded), as a
+  `#QUELORA-Q-…` anchor, instead of the top of the thread or the bare page.
 - CI runs on the current Node.js LTS.
 - Issue and pull request templates, contribution notes (tests, both builds, reproducibility check, the vendored
   WebAssembly modules).

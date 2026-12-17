@@ -65,6 +65,7 @@ import CoreModule from './core.js';
 import { eventBus } from './event.js';
 import { purgeUserState } from './userState.js';
 import { THIRD_PARTY } from './buildFlags.js';
+import { resolveReturnUrl } from './returnUrl.js';
 
 // =============================================================================
 // CONSTANTS
@@ -390,7 +391,7 @@ const UiBuilder = {
      *
      * The CTA contains:
      * - A login button (unauthenticated) that navigates to `login.loginUrl`
-     *   with `redirect_to=<current href>` appended at click-time, so the
+     *   with `redirect_to=<the page and the open thread's anchor>` appended at click-time, so the
      *   URL hash anchor is always preserved.
      * - A logout link (authenticated) that navigates to `login.logoutUrl`
      *   so the external provider's session is invalidated.
@@ -417,7 +418,8 @@ const UiBuilder = {
             );
             loginBtn.addEventListener( 'click', () => {
                 const separator  = loginUrl.includes( '?' ) ? '&' : '?';
-                const redirectTo = encodeURIComponent( window.location.href );
+                // Back to what the reader had open, down to the comment in view (returnUrl.js).
+                const redirectTo = encodeURIComponent( resolveReturnUrl() );
                 window.location.href = `${ loginUrl }${ separator }redirect_to=${ redirectTo }`;
             } );
             wrapper.appendChild( loginBtn );

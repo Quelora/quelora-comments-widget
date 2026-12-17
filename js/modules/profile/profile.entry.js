@@ -49,6 +49,7 @@
 import handleLog from '../../core/logs.js';
 import ConfModule from '../../core/conf.js';
 import SessionModule from '../../core/session.js';
+import { resolveReturnUrl } from '../../core/returnUrl.js';
 import { eventBus } from '../../core/event.js';
 import I18n from '../../core/i18n.js';
 
@@ -229,15 +230,15 @@ function _buildUserView() {
 
 /**
  * Builds a fully-qualified redirect URL for external auth flows.
- * Appends `redirect_to` pointing at the current page href so the external
- * provider can return the user to the exact same location.
+ * Appends `redirect_to` pointing at the page and what the reader had open
+ * (returnUrl.js), so the external provider returns them to the same place.
  *
  * @param {string} baseUrl - The external login or register URL.
  * @returns {string} The destination URL with the `redirect_to` param appended.
  */
 function _buildExternalUrl( baseUrl ) {
     const separator  = baseUrl.includes( '?' ) ? '&' : '?';
-    const redirectTo = encodeURIComponent( window.location.href );
+    const redirectTo = encodeURIComponent( resolveReturnUrl() );
     return `${ baseUrl }${ separator }redirect_to=${ redirectTo }`;
 }
 
